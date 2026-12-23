@@ -1,0 +1,32 @@
+import type { Database } from "@/integrations/supabase/types";
+
+export type Property = Database["public"]["Tables"]["properties"]["Row"];
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+
+export interface PropertyFilters {
+  q?: string | undefined;
+  maxRent?: number | undefined;
+  type?: string | undefined;
+  city?: string | undefined;
+  availability?: string | undefined;
+  sort?: string | undefined;
+  limit?: number | undefined;
+}
+
+export interface StudentEnquiry {
+  id: string;
+  message: string;
+  status: string;
+  created_at: string;
+  share_email: boolean;
+  share_phone: boolean;
+  property: { title: string; slug: string } | null;
+}
+
+export interface StudentDashboard {
+  profile: Profile | null;
+  savedProperties: Property[];
+  recentlyViewed: Property[];
+  enquiries: StudentEnquiry[];
+  recommended: Property[];
+}

@@ -1,0 +1,259 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { supabase } from "@/integrations/supabase/client";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { sharedContactDetails } from "@/lib/student-privacy";
+import type { Property, StudentDashboard, StudentEnquiry } from "@/lib/types";
+
+const propertyIdSchema = z.object({ propertyId: z.string().uuid() });
+
+export const getSavedPropertyIds = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<string[]> => {
+    const { data, error } = await context.supabase.from("saved_properties").select("property_id");
+    if (error) throw new Error("Saved properties could not be loaded.");
+    return (data ?? []).map((row) => row.property_id);
+  });
+
+export const toggleSavedProperty = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => propertyIdSchema.extend({ save: z.boolean() }).parse(data))
+  .handler(async ({ context, data }) => {
+    if (data.save) {
+      const { error } = await context.supabase.from("saved_properties").insert({
+        user_id: context.userId,
+        property_id: data.propertyId,
+      });
+      if (error && error.code !== "23505") throw new Error("This home could not be saved.");
+    } else {
+      const { error } = await context.supabase
+        .from("saved_properties")
+        .delete()
+        .eq("user_id", context.userId)
+        .eq("property_id", data.propertyId);
+      if (error) throw new Error("This home could not be removed.");
+    }
+    return { saved: data.save };
+  });
+
+export const recordPropertyView = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => propertyIdSchema.parse(data))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.from("recently_viewed").upsert(
+      {
+        user_id: context.userId,
+        property_id: data.propertyId,
+        viewed_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,property_id" },
+    );
+    if (error) throw new Error("This view could not be recorded.");
+    return { ok: true };
+  });
+
+export const getStudentDashboard = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<StudentDashboard> => {
+    const [profileResult, savedResult, recentResult, enquiriesResult, recommendedResult] = await Promise.all([
+      context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
+      context.supabase
+        .from("saved_properties")
+        .select("created_at, property:properties(*)")
+        .order("created_at", { ascending: false }),
+      context.supabase
+        .from("recently_viewed")
+        .select("viewed_at, property:properties(*)")
+        .order("viewed_at", { ascending: false })
+        .limit(6),
+      context.supabase
+        .from("enquiries")
+        .select("id, message, status, created_at, share_email, share_phone, property:properties(title, slug)")
+        .order("created_at", { ascending: false }),
+      context.supabase
+        .from("properties")
+        .select("*")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(3),
+    ]);
+
+    if (profileResult.error || savedResult.error || recentResult.error || enquiriesResult.error || recommendedResult.error) {
+      throw new Error("Your dashboard could not be loaded.");
+    }
+
+    const savedRows = (savedResult.data ?? []) as unknown as { property: Property | null }[];
+    const recentRows = (recentResult.data ?? []) as unknown as { property: Property | null }[];
+    const enquiryRows = (enquiriesResult.data ?? []) as unknown as StudentEnquiry[];
+
+    return {
+      profile: profileResult.data,
+      savedProperties: savedRows.flatMap((row) => (row.property ? [row.property] : [])),
+      recentlyViewed: recentRows.flatMap((row) => (row.property ? [row.property] : [])),
+      enquiries: enquiryRows,
+      recommended: recommendedResult.data ?? [],
+    };
+  });
+
+export const createEnquiry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({
+      propertyId: z.string().uuid(),
+      message: z.string().trim().min(10).max(1000),
+      shareEmail: z.boolean(),
+      sharePhone: z.boolean(),
+      trap: z.string().max(200).optional(),
+    }).parse(data),
+  )
+  .handler(async ({ context, data }) => {
+    const id = crypto.randomUUID();
+    const { error } = await context.supabase.from("enquiries").insert({
+      id,
+      student_id: context.userId,
+      property_id: data.propertyId,
+      message: data.message,
+      share_email: data.shareEmail,
+      share_phone: data.sharePhone,
+    });
+    if (error) throw new Error("Your enquiry could not be sent.");
+
+    if (!data.trap) {
+      const [{ data: userData }, propertyResult, notification] = await Promise.all([
+        context.supabase.auth.getUser(),
+        context.supabase.from("properties").select("title").eq("id", data.propertyId).maybeSingle(),
+        import("./notifications.server"),
+      ]);
+      const user = userData.user;
+      const shared = sharedContactDetails(
+        { email: user?.email ?? null, phone: user?.phone ?? null },
+        data.shareEmail,
+        data.sharePhone,
+      );
+      const contactLines = [
+        shared.email ? `Shared email: ${shared.email}` : "Email not shared",
+        shared.phone ? `Shared phone: ${shared.phone}` : "Phone not shared",
+      ].join("\n");
+      await notification.sendOwnerNotification(
+        "New Nestly property enquiry",
+        `Enquiry: ${id}\nProperty: ${propertyResult.data?.title ?? "Nestly property"}\n\n${data.message}\n\n${contactLines}`,
+        `enquiry-${id}`,
+      );
+    }
+    return { ok: true, id };
+  });
+
+export const updateMyProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({
+      fullName: z.string().trim().min(2).max(100).optional(),
+      phone: z.string().trim().max(30).nullable().optional(),
+      shareEmail: z.boolean().optional(),
+      sharePhone: z.boolean().optional(),
+    }).parse(data),
+  )
+  .handler(async ({ context, data }) => {
+    const updates: {
+      full_name?: string;
+      phone?: string | null;
+      share_email?: boolean;
+      share_phone?: boolean;
+      updated_at: string;
+    } = { updated_at: new Date().toISOString() };
+    if (data.fullName !== undefined) updates.full_name = data.fullName;
+    if (data.phone !== undefined) updates.phone = data.phone;
+    if (data.shareEmail !== undefined) updates.share_email = data.shareEmail;
+    if (data.sharePhone !== undefined) updates.share_phone = data.sharePhone;
+
+    const { error } = await context.supabase
+      .from("profiles")
+      .update(updates)
+      .eq("id", context.userId);
+    if (error) throw new Error("Your profile could not be updated.");
+    return { ok: true };
+  });
+
+export const requestAccountDeletion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ reason: z.string().trim().max(1000).optional() }).parse(data))
+  .handler(async ({ context, data }) => {
+    const id = crypto.randomUUID();
+    const { error } = await context.supabase.from("account_deletion_requests").insert({
+      id,
+      student_id: context.userId,
+      reason: data.reason || null,
+    });
+    if (error) throw new Error("Your deletion request could not be submitted.");
+
+    const [{ data: userData }, notification] = await Promise.all([
+      context.supabase.auth.getUser(),
+      import("./notifications.server"),
+    ]);
+    await notification.sendOwnerNotification(
+      "New Nestly account deletion request",
+      `Request: ${id}\nStudent account: ${userData.user?.email ?? context.userId}\nReason: ${data.reason || "Not provided"}`,
+      `deletion-${id}`,
+    );
+    return { ok: true, id };
+  });
+
+export const submitRecoveryRequest = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({
+      fullName: z.string().trim().min(2).max(100),
+      phone: z.string().trim().max(30).optional(),
+      details: z.string().trim().max(1000).optional(),
+      trap: z.string().max(200).optional(),
+    }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const id = crypto.randomUUID();
+    const { error } = await supabase.from("account_recovery_requests").insert({
+      id,
+      full_name: data.fullName,
+      phone: data.phone || null,
+      details: data.details || null,
+    });
+    if (error) throw new Error("Your recovery request could not be submitted.");
+
+    if (!data.trap) {
+      const notification = await import("./notifications.server");
+      await notification.sendOwnerNotification(
+        "New Nestly account recovery request",
+        `Request: ${id}\nName: ${data.fullName}\nPhone: ${data.phone || "Not provided"}\n\n${data.details || "No additional details"}`,
+        `recovery-${id}`,
+      );
+    }
+    return { ok: true };
+  });
+
+export const reportListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({
+      propertyId: z.string().uuid(),
+      reason: z.string().trim().min(3).max(120),
+      details: z.string().trim().max(1000).optional(),
+    }).parse(data),
+  )
+  .handler(async ({ context, data }) => {
+    const id = crypto.randomUUID();
+    const { error } = await context.supabase.from("listing_reports").insert({
+      id,
+      property_id: data.propertyId,
+      reporter_id: context.userId,
+      reason: data.reason,
+      details: data.details || null,
+    });
+    if (error) throw new Error("Your report could not be submitted.");
+
+    const notification = await import("./notifications.server");
+    await notification.sendOwnerNotification(
+      "New Nestly listing report",
+      `Report: ${id}\nProperty: ${data.propertyId}\nReason: ${data.reason}\n\n${data.details || "No additional details"}`,
+      `report-${id}`,
+    );
+    return { ok: true };
+  });
