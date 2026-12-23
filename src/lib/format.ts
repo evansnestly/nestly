@@ -3,7 +3,9 @@ export function formatKes(value: number): string {
     style: "currency",
     currency: "KES",
     maximumFractionDigits: 0,
-  }).format(value).replace("KES", "KSh");
+  })
+    .format(value)
+    .replace("KES", "KSh");
 }
 
 export function formatDate(value: string | null): string {

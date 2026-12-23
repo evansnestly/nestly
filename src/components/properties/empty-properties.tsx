@@ -1,6 +1,12 @@
 import { SearchX } from "lucide-react";
 
-export function EmptyProperties({ title = "No homes match those filters", description = "Try widening your budget or choosing a different location." }: { title?: string; description?: string }) {
+export function EmptyProperties({
+  title = "No homes match those filters",
+  description = "Try widening your budget or choosing a different location.",
+}: {
+  title?: string;
+  description?: string;
+}) {
   return (
     <div className="rounded-3xl border border-dashed border-input bg-card/50 px-6 py-16 text-center">
       <SearchX className="mx-auto size-10 text-primary" />

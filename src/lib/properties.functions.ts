@@ -22,7 +22,9 @@ export const listProperties = createServerFn({ method: "GET" })
     if (data.q) {
       const term = data.q.replace(/[%,()]/g, " ").trim();
       if (term) {
-        query = query.or(`title.ilike.%${term}%,city.ilike.%${term}%,neighborhood.ilike.%${term}%,university.ilike.%${term}%`);
+        query = query.or(
+          `title.ilike.%${term}%,city.ilike.%${term}%,neighborhood.ilike.%${term}%,university.ilike.%${term}%`,
+        );
       }
     }
     if (data.maxRent) query = query.lte("monthly_rent_kes", data.maxRent);
@@ -31,7 +33,8 @@ export const listProperties = createServerFn({ method: "GET" })
     if (data.availability) query = query.eq("availability", data.availability);
 
     if (data.sort === "price_asc") query = query.order("monthly_rent_kes", { ascending: true });
-    else if (data.sort === "price_desc") query = query.order("monthly_rent_kes", { ascending: false });
+    else if (data.sort === "price_desc")
+      query = query.order("monthly_rent_kes", { ascending: false });
     else query = query.order("created_at", { ascending: false });
 
     query = query.order("id", { ascending: true }).limit(data.limit ?? 24);

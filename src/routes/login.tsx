@@ -10,7 +10,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — Nestly" }, { name: "description", content: "Sign in to your Nestly student account with email or verified phone." }, { property: "og:title", content: "Sign in — Nestly" }, { property: "og:description", content: "Sign in to your Nestly student account with email or verified phone." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — Nestly" },
+      {
+        name: "description",
+        content: "Sign in to your Nestly student account with email or verified phone.",
+      },
+      { property: "og:title", content: "Sign in — Nestly" },
+      {
+        property: "og:description",
+        content: "Sign in to your Nestly student account with email or verified phone.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: LoginPage,
 });
 
@@ -25,12 +40,74 @@ function LoginPage() {
     event.preventDefault();
     setError("");
     setPending(true);
-    const credentials = identifier.includes("@") ? { email: identifier.trim(), password } : { phone: normalizePhone(identifier), password };
+    const credentials = identifier.includes("@")
+      ? { email: identifier.trim(), password }
+      : { phone: normalizePhone(identifier), password };
     const { error: signInError } = await supabase.auth.signInWithPassword(credentials);
     setPending(false);
-    if (signInError) { setError(signInError.message); return; }
+    if (signInError) {
+      setError(signInError.message);
+      return;
+    }
     void navigate({ to: "/dashboard" });
   };
 
-  return <AuthLayout title="Welcome back" description="Your saved homes and private enquiries are waiting."><form onSubmit={submit} className="grid gap-4"><div><Label htmlFor="login-identifier">Email or phone number</Label><Input id="login-identifier" required autoComplete="username" value={identifier} onChange={(event) => setIdentifier(event.target.value)} placeholder="Enter your email or phone number." className="mt-2 h-12 rounded-2xl bg-surface" /></div><div><div className="flex items-center justify-between"><Label htmlFor="login-password">Password</Label><Link to="/forgot-password" className="text-xs font-bold text-primary">Forgot password?</Link></div><Input id="login-password" required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 h-12 rounded-2xl bg-surface" /></div>{error && <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}<Button type="submit" disabled={pending} className="mt-2 h-12 rounded-full">{pending ? "Signing in..." : "Sign in"}<ArrowRight /></Button><div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground"><Link to="/forgot-email" className="hover:text-primary">Forgot email?</Link><Link to="/register" className="font-bold text-primary">Create account</Link></div></form></AuthLayout>;
+  return (
+    <AuthLayout
+      title="Welcome back"
+      description="Your saved homes and private enquiries are waiting."
+    >
+      <form onSubmit={submit} className="grid gap-4">
+        <div>
+          <Label htmlFor="login-identifier">Email or phone number</Label>
+          <Input
+            id="login-identifier"
+            required
+            autoComplete="username"
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
+            placeholder="Enter your email or phone number."
+            className="mt-2 h-12 rounded-2xl bg-surface"
+          />
+        </div>
+        <div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="login-password">Password</Label>
+            <Link to="/forgot-password" className="text-xs font-bold text-primary">
+              Forgot password?
+            </Link>
+          </div>
+          <Input
+            id="login-password"
+            required
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="mt-2 h-12 rounded-2xl bg-surface"
+          />
+        </div>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+        <Button type="submit" disabled={pending} className="mt-2 h-12 rounded-full">
+          {pending ? "Signing in..." : "Sign in"}
+          <ArrowRight />
+        </Button>
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <Link to="/forgot-email" className="hover:text-primary">
+            Forgot email?
+          </Link>
+          <Link to="/register" className="font-bold text-primary">
+            Create account
+          </Link>
+        </div>
+      </form>
+    </AuthLayout>
+  );
 }

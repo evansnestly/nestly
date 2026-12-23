@@ -2,6 +2,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type Property = Database["public"]["Tables"]["properties"]["Row"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type StudentNotification = Database["public"]["Tables"]["notifications"]["Row"];
 
 export interface PropertyFilters {
   q?: string | undefined;
@@ -29,4 +30,5 @@ export interface StudentDashboard {
   recentlyViewed: Property[];
   enquiries: StudentEnquiry[];
   recommended: Property[];
+  notifications: StudentNotification[];
 }

@@ -56,30 +56,52 @@ export const recordPropertyView = createServerFn({ method: "POST" })
 export const getStudentDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<StudentDashboard> => {
-    const [profileResult, savedResult, recentResult, enquiriesResult, recommendedResult] = await Promise.all([
-      context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
-      context.supabase
-        .from("saved_properties")
-        .select("created_at, property:properties(*)")
-        .order("created_at", { ascending: false }),
-      context.supabase
-        .from("recently_viewed")
-        .select("viewed_at, property:properties(*)")
-        .order("viewed_at", { ascending: false })
-        .limit(6),
-      context.supabase
-        .from("enquiries")
-        .select("id, message, status, created_at, share_email, share_phone, property:properties(title, slug)")
-        .order("created_at", { ascending: false }),
-      context.supabase
-        .from("properties")
-        .select("*")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false })
-        .limit(3),
-    ]);
+    const [
+      profileResult,
+      savedResult,
+      recentResult,
+      enquiriesResult,
+      recommendedResult,
+      notificationsResult,
+    ] = await Promise.all([
+        context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
+        context.supabase
+          .from("saved_properties")
+          .select("created_at, property:properties(*)")
+          .order("created_at", { ascending: false }),
+        context.supabase
+          .from("recently_viewed")
+          .select("viewed_at, property:properties(*)")
+          .order("viewed_at", { ascending: false })
+          .limit(50),
+        context.supabase
+          .from("enquiries")
+          .select(
+            "id, message, status, created_at, share_email, share_phone, property:properties(title, slug)",
+          )
+          .order("created_at", { ascending: false }),
+        context.supabase
+          .from("properties")
+          .select("*")
+          .eq("is_published", true)
+          .eq("is_demo", false)
+          .order("created_at", { ascending: false })
+          .limit(3),
+        context.supabase
+          .from("notifications")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50),
+      ]);
 
-    if (profileResult.error || savedResult.error || recentResult.error || enquiriesResult.error || recommendedResult.error) {
+    if (
+      profileResult.error ||
+      savedResult.error ||
+      recentResult.error ||
+      enquiriesResult.error ||
+      recommendedResult.error ||
+      notificationsResult.error
+    ) {
       throw new Error("Your dashboard could not be loaded.");
     }
 
@@ -93,19 +115,22 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
       recentlyViewed: recentRows.flatMap((row) => (row.property ? [row.property] : [])),
       enquiries: enquiryRows,
       recommended: recommendedResult.data ?? [],
+      notifications: notificationsResult.data ?? [],
     };
   });
 
 export const createEnquiry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({
-      propertyId: z.string().uuid(),
-      message: z.string().trim().min(10).max(1000),
-      shareEmail: z.boolean(),
-      sharePhone: z.boolean(),
-      trap: z.string().max(200).optional(),
-    }).parse(data),
+    z
+      .object({
+        propertyId: z.string().uuid(),
+        message: z.string().trim().min(10).max(1000),
+        shareEmail: z.boolean(),
+        sharePhone: z.boolean(),
+        trap: z.string().max(200).optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ context, data }) => {
     const id = crypto.randomUUID();
@@ -118,6 +143,13 @@ export const createEnquiry = createServerFn({ method: "POST" })
       share_phone: data.sharePhone,
     });
     if (error) throw new Error("Your enquiry could not be sent.");
+
+    await context.supabase.from("notifications").insert({
+      student_id: context.userId,
+      type: "enquiry",
+      title: "Enquiry sent",
+      message: "Your property enquiry was submitted successfully.",
+    });
 
     if (!data.trap) {
       const [{ data: userData }, propertyResult, notification] = await Promise.all([
@@ -147,12 +179,14 @@ export const createEnquiry = createServerFn({ method: "POST" })
 export const updateMyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({
-      fullName: z.string().trim().min(2).max(100).optional(),
-      phone: z.string().trim().max(30).nullable().optional(),
-      shareEmail: z.boolean().optional(),
-      sharePhone: z.boolean().optional(),
-    }).parse(data),
+    z
+      .object({
+        fullName: z.string().trim().min(2).max(100).optional(),
+        phone: z.string().trim().max(30).nullable().optional(),
+        shareEmail: z.boolean().optional(),
+        sharePhone: z.boolean().optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ context, data }) => {
     const updates: {
@@ -172,12 +206,20 @@ export const updateMyProfile = createServerFn({ method: "POST" })
       .update(updates)
       .eq("id", context.userId);
     if (error) throw new Error("Your profile could not be updated.");
+    await context.supabase.from("notifications").insert({
+      student_id: context.userId,
+      type: "account",
+      title: "Profile updated",
+      message: "Your personal information or privacy choices were updated.",
+    });
     return { ok: true };
   });
 
 export const requestAccountDeletion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ reason: z.string().trim().max(1000).optional() }).parse(data))
+  .inputValidator((data) =>
+    z.object({ reason: z.string().trim().max(1000).optional() }).parse(data),
+  )
   .handler(async ({ context, data }) => {
     const id = crypto.randomUUID();
     const { error } = await context.supabase.from("account_deletion_requests").insert({
@@ -186,6 +228,13 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
       reason: data.reason || null,
     });
     if (error) throw new Error("Your deletion request could not be submitted.");
+
+    await context.supabase.from("notifications").insert({
+      student_id: context.userId,
+      type: "account",
+      title: "Deletion request received",
+      message: "Your account deletion request was recorded for review.",
+    });
 
     const [{ data: userData }, notification] = await Promise.all([
       context.supabase.auth.getUser(),
@@ -201,12 +250,14 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
 
 export const submitRecoveryRequest = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({
-      fullName: z.string().trim().min(2).max(100),
-      phone: z.string().trim().max(30).optional(),
-      details: z.string().trim().max(1000).optional(),
-      trap: z.string().max(200).optional(),
-    }).parse(data),
+    z
+      .object({
+        fullName: z.string().trim().min(2).max(100),
+        phone: z.string().trim().max(30).optional(),
+        details: z.string().trim().max(1000).optional(),
+        trap: z.string().max(200).optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const id = crypto.randomUUID();
@@ -232,11 +283,13 @@ export const submitRecoveryRequest = createServerFn({ method: "POST" })
 export const reportListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) =>
-    z.object({
-      propertyId: z.string().uuid(),
-      reason: z.string().trim().min(3).max(120),
-      details: z.string().trim().max(1000).optional(),
-    }).parse(data),
+    z
+      .object({
+        propertyId: z.string().uuid(),
+        reason: z.string().trim().min(3).max(120),
+        details: z.string().trim().max(1000).optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ context, data }) => {
     const id = crypto.randomUUID();
@@ -255,5 +308,18 @@ export const reportListing = createServerFn({ method: "POST" })
       `Report: ${id}\nProperty: ${data.propertyId}\nReason: ${data.reason}\n\n${data.details || "No additional details"}`,
       `report-${id}`,
     );
+    return { ok: true };
+  });
+
+export const markNotificationRead = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", data.id)
+      .eq("student_id", context.userId);
+    if (error) throw new Error("This notification could not be updated.");
     return { ok: true };
   });
