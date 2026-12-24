@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
@@ -57,8 +57,12 @@ function PropertyDetailsPage() {
   const { user } = useAuth();
   const { savedIds, toggleProperty, pending } = useSavedProperties();
   const recordView = useServerFn(recordPropertyView);
+  const queryClient = useQueryClient();
   const viewMutation = useMutation({
     mutationFn: (propertyId: string) => recordView({ data: { propertyId } }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["student-dashboard"] });
+    },
   });
   const mutateView = viewMutation.mutate;
 
@@ -185,9 +189,7 @@ function PropertyDetailsPage() {
                   Distance
                 </p>
                 <p className="mt-2 font-bold">
-                  {property.distance_km
-                    ? `${property.distance_km} km`
-                    : "Not provided"}
+                  {property.distance_km ? `${property.distance_km} km` : "Not provided"}
                 </p>
               </div>
               <div className="rounded-2xl border border-dashed border-input p-4 text-sm leading-6 text-muted-foreground">

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Building2, Heart, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Building2, Heart, MapPin } from "lucide-react";
 
 import type { Property } from "@/lib/types";
 import { formatKes } from "@/lib/format";
@@ -49,9 +49,6 @@ export function PropertyCard({ property }: { property: Property }) {
           <PropertyArt property={property} />
         </Link>
         <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-background/75 px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-foreground backdrop-blur-md">
-            Demo
-          </span>
           <span
             className={`rounded-full px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-[0.12em] ${property.availability === "available" ? "bg-success text-success-foreground" : "bg-warning text-warning-foreground"}`}
           >
@@ -81,10 +78,6 @@ export function PropertyCard({ property }: { property: Property }) {
               {property.title}
             </h3>
           </div>
-          <ShieldCheck
-            className="size-5 shrink-0 text-primary"
-            aria-label="Demonstration listing"
-          />
         </div>
         <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPin className="size-4 text-primary" />

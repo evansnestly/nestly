@@ -10,7 +10,7 @@ export function useSavedProperties() {
   const queryClient = useQueryClient();
   const toggle = useServerFn(toggleSavedProperty);
   const savedQuery = useQuery({
-    queryKey: ["saved-property-ids"],
+    queryKey: ["saved-property-ids", user?.id],
     queryFn: () => getSavedPropertyIds(),
     enabled: Boolean(user),
   });

@@ -38,14 +38,12 @@ export const Route = createFileRoute("/browse")({
       { title: "Browse student homes — Nestly" },
       {
         name: "description",
-        content:
-          "Search real student accommodation by university, city, budget and availability.",
+        content: "Search real student accommodation by university, city, budget and availability.",
       },
       { property: "og:title", content: "Browse student homes — Nestly" },
       {
         property: "og:description",
-        content:
-          "Search real student accommodation by university, city, budget and availability.",
+        content: "Search real student accommodation by university, city, budget and availability.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

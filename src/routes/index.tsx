@@ -64,8 +64,8 @@ function HomePage() {
               student home
             </p>
             <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Student housing and university rentals made simple. Find a space that lets
-              you focus on what comes next.
+              Student housing and university rentals made simple. Find a space that lets you focus
+              on what comes next.
             </p>
             <form
               onSubmit={submitSearch}
@@ -124,8 +124,12 @@ function HomePage() {
               <div />
             )}
             <div className="flex max-w-md flex-wrap gap-3 text-xs font-bold text-muted-foreground">
-              <span className="rounded-full border border-border px-4 py-2">Real database listings</span>
-              <span className="rounded-full border border-border px-4 py-2">Private student accounts</span>
+              <span className="rounded-full border border-border px-4 py-2">
+                Real database listings
+              </span>
+              <span className="rounded-full border border-border px-4 py-2">
+                Private student accounts
+              </span>
               <span className="rounded-full border border-border px-4 py-2">Built for Kenya</span>
             </div>
           </div>

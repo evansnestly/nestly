@@ -72,7 +72,9 @@ function DashboardContent() {
         title="Find accommodation"
         action={
           <Button asChild variant="ghost" size="sm" className="rounded-full">
-            <Link to="/browse">All filters <ArrowRight /></Link>
+            <Link to="/browse">
+              All filters <ArrowRight />
+            </Link>
           </Button>
         }
       >
@@ -87,14 +89,31 @@ function DashboardContent() {
               className="mt-2 h-11 rounded-2xl bg-surface"
             />
           </div>
-          <Button type="submit" className="h-11 rounded-2xl"><Search /> Search homes</Button>
+          <Button type="submit" className="h-11 rounded-2xl">
+            <Search /> Search homes
+          </Button>
         </form>
       </DashboardSection>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={<Heart />} label="Saved homes" value={data.savedProperties.length} to="/saved" />
-        <Stat icon={<History />} label="Recently viewed" value={data.recentlyViewed.length} to="/recently-viewed" />
-        <Stat icon={<MessageCircle />} label="Enquiries" value={data.enquiries.length} to="/enquiries" />
+        <Stat
+          icon={<Heart />}
+          label="Saved homes"
+          value={data.savedProperties.length}
+          to="/saved"
+        />
+        <Stat
+          icon={<History />}
+          label="Recently viewed"
+          value={data.recentlyViewed.length}
+          to="/recently-viewed"
+        />
+        <Stat
+          icon={<MessageCircle />}
+          label="Enquiries"
+          value={data.enquiries.length}
+          to="/enquiries"
+        />
         <Stat icon={<Bell />} label="Unread updates" value={unread} to="/notifications" />
       </div>
 
@@ -102,13 +121,17 @@ function DashboardContent() {
         title="Latest property listings"
         action={
           <Button asChild variant="ghost" size="sm" className="rounded-full">
-            <Link to="/browse">See all <ArrowRight /></Link>
+            <Link to="/browse">
+              See all <ArrowRight />
+            </Link>
           </Button>
         }
       >
         {data.recommended.length ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {data.recommended.map((property) => <PropertyCard key={property.id} property={property} />)}
+            {data.recommended.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
           </div>
         ) : (
           <EmptyProperties
@@ -121,7 +144,11 @@ function DashboardContent() {
       <div className="grid gap-6 lg:grid-cols-2">
         <DashboardSection
           title="Recently viewed"
-          action={<Link to="/recently-viewed" className="text-xs font-bold text-primary">View all</Link>}
+          action={
+            <Link to="/recently-viewed" className="text-xs font-bold text-primary">
+              View all
+            </Link>
+          }
         >
           {data.recentlyViewed.length ? (
             <div className="grid gap-3">
@@ -137,7 +164,11 @@ function DashboardContent() {
         </DashboardSection>
         <DashboardSection
           title="Your shortlist"
-          action={<Link to="/saved" className="text-xs font-bold text-primary">View all</Link>}
+          action={
+            <Link to="/saved" className="text-xs font-bold text-primary">
+              View all
+            </Link>
+          }
         >
           {data.savedProperties.length ? (
             <div className="grid gap-3">
@@ -161,7 +192,13 @@ function DashboardContent() {
   );
 }
 
-function PropertyLink({ property, saved = false }: { property: import("@/lib/types").Property; saved?: boolean }) {
+function PropertyLink({
+  property,
+  saved = false,
+}: {
+  property: import("@/lib/types").Property;
+  saved?: boolean;
+}) {
   return (
     <Link
       to="/properties/$slug"
@@ -174,16 +211,35 @@ function PropertyLink({ property, saved = false }: { property: import("@/lib/typ
           {property.city} · {property.accommodation_type}
         </p>
       </div>
-      {saved ? <Heart className="size-4 shrink-0 fill-primary text-primary" /> : <ArrowRight className="size-4 shrink-0 text-primary" />}
+      {saved ? (
+        <Heart className="size-4 shrink-0 fill-primary text-primary" />
+      ) : (
+        <ArrowRight className="size-4 shrink-0 text-primary" />
+      )}
     </Link>
   );
 }
 
-function Stat({ icon, label, value, to }: { icon: React.ReactNode; label: string; value: number; to: string }) {
+function Stat({
+  icon,
+  label,
+  value,
+  to,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  to: string;
+}) {
   return (
-    <Link to={to} className="rounded-3xl border border-border bg-card p-5 transition-colors hover:bg-secondary">
+    <Link
+      to={to}
+      className="rounded-3xl border border-border bg-card p-5 transition-colors hover:bg-secondary"
+    >
       <div className="flex items-center justify-between">
-        <span className="grid size-10 place-items-center rounded-2xl bg-primary/15 text-primary [&_svg]:size-5">{icon}</span>
+        <span className="grid size-10 place-items-center rounded-2xl bg-primary/15 text-primary [&_svg]:size-5">
+          {icon}
+        </span>
         <span className="text-3xl font-extrabold">{value}</span>
       </div>
       <p className="mt-4 text-sm font-bold text-muted-foreground">{label}</p>

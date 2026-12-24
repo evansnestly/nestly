@@ -64,35 +64,35 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
       recommendedResult,
       notificationsResult,
     ] = await Promise.all([
-        context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
-        context.supabase
-          .from("saved_properties")
-          .select("created_at, property:properties(*)")
-          .order("created_at", { ascending: false }),
-        context.supabase
-          .from("recently_viewed")
-          .select("viewed_at, property:properties(*)")
-          .order("viewed_at", { ascending: false })
-          .limit(50),
-        context.supabase
-          .from("enquiries")
-          .select(
-            "id, message, status, created_at, share_email, share_phone, property:properties(title, slug)",
-          )
-          .order("created_at", { ascending: false }),
-        context.supabase
-          .from("properties")
-          .select("*")
-          .eq("is_published", true)
-          .eq("is_demo", false)
-          .order("created_at", { ascending: false })
-          .limit(3),
-        context.supabase
-          .from("notifications")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(50),
-      ]);
+      context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
+      context.supabase
+        .from("saved_properties")
+        .select("created_at, property:properties(*)")
+        .order("created_at", { ascending: false }),
+      context.supabase
+        .from("recently_viewed")
+        .select("viewed_at, property:properties(*)")
+        .order("viewed_at", { ascending: false })
+        .limit(50),
+      context.supabase
+        .from("enquiries")
+        .select(
+          "id, message, status, created_at, share_email, share_phone, property:properties(title, slug)",
+        )
+        .order("created_at", { ascending: false }),
+      context.supabase
+        .from("properties")
+        .select("*")
+        .eq("is_published", true)
+        .eq("is_demo", false)
+        .order("created_at", { ascending: false })
+        .limit(3),
+      context.supabase
+        .from("notifications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
 
     if (
       profileResult.error ||

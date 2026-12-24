@@ -7,7 +7,22 @@ import { PropertyCard } from "@/components/properties/property-card";
 import { EmptyProperties } from "@/components/properties/empty-properties";
 
 export const Route = createFileRoute("/_authenticated/recently-viewed")({
-  head: () => ({ meta: [{ title: "Recently viewed homes — Nestly" }] }),
+  head: () => ({
+    meta: [
+      { title: "Recently viewed homes — Nestly" },
+      {
+        name: "description",
+        content: "Return to properties you viewed in your private student account.",
+      },
+      { property: "og:title", content: "Recently viewed homes — Nestly" },
+      {
+        property: "og:description",
+        content: "Return to properties you viewed in your private student account.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: RecentlyViewedPage,
 });
 
@@ -36,7 +51,9 @@ function RecentlyViewedContent() {
   }
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {data.recentlyViewed.map((property) => <PropertyCard key={property.id} property={property} />)}
+      {data.recentlyViewed.map((property) => (
+        <PropertyCard key={property.id} property={property} />
+      ))}
     </div>
   );
 }

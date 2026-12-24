@@ -1,4 +1,6 @@
 import { LoaderCircle } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 
 export function DashboardLoading() {
   return (
@@ -14,9 +16,17 @@ export function DashboardError({
 }: {
   message?: string;
 }) {
+  const queryClient = useQueryClient();
   return (
     <div className="rounded-3xl border border-destructive/40 bg-destructive/10 p-6 text-sm text-foreground">
-      {message}
+      <p role="alert">{message}</p>
+      <Button
+        variant="outline"
+        className="mt-4 rounded-full"
+        onClick={() => void queryClient.refetchQueries({ queryKey: ["student-dashboard"] })}
+      >
+        Try again
+      </Button>
     </div>
   );
 }

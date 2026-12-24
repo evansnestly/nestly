@@ -62,10 +62,10 @@ function PrivacyPage() {
             secure deletion process; it is not an immediate self-destruct action.
           </p>
         </InfoCard>
-        <InfoCard title="Demonstration content">
+        <InfoCard title="Property information">
           <p>
-            Current properties are sample listings. They are clearly marked and should not be
-            treated as live rental offers. No rental deposits are collected in this phase.
+            Only real property listings are displayed. Confirm availability and details with the
+            property contact before making commitments. Nestly does not collect rental deposits.
           </p>
         </InfoCard>
       </div>

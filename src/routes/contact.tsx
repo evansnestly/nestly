@@ -46,8 +46,8 @@ function ContactPage() {
         <InfoCard title="Property questions">
           <MessageCircle className="mb-3 size-6 text-primary" />
           <p>
-            Every demonstration property has an enquiry option. Sign in and choose which contact
-            details to share.
+            Each listed property has an enquiry option. Sign in and choose which contact details to
+            share.
           </p>
           <Button asChild variant="outline" className="mt-5 rounded-full">
             <Link to="/browse">

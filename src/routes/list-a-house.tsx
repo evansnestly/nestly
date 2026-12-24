@@ -41,7 +41,7 @@ function ListAHousePage() {
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
           Future tools will support property advertising, subscriptions and verification workflows.
-          For now, students can explore the demonstration marketplace.
+          For now, students can search available listings and manage their private accounts.
         </p>
         <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-bold text-muted-foreground">
           <Clock3 className="size-4 text-primary" /> No landlord accounts in this phase

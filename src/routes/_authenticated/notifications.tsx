@@ -12,7 +12,16 @@ import { DashboardError, DashboardLoading } from "@/components/dashboard/dashboa
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — Nestly" }] }),
+  head: () => ({
+    meta: [
+      { title: "Notifications — Nestly" },
+      { name: "description", content: "Your private account and property enquiry updates." },
+      { property: "og:title", content: "Notifications — Nestly" },
+      { property: "og:description", content: "Your private account and property enquiry updates." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: NotificationsPage,
 });
 
@@ -63,11 +72,15 @@ function NotificationsContent() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                {!notification.read_at && <span className="size-2 rounded-full bg-primary" aria-label="Unread" />}
+                {!notification.read_at && (
+                  <span className="size-2 rounded-full bg-primary" aria-label="Unread" />
+                )}
                 <h2 className="font-extrabold">{notification.title}</h2>
               </div>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{notification.message}</p>
-              <p className="mt-3 text-xs text-muted-foreground">{formatDateTime(notification.created_at)}</p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {formatDateTime(notification.created_at)}
+              </p>
             </div>
             {!notification.read_at && (
               <Button

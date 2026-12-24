@@ -54,8 +54,8 @@ function AboutPage() {
           Less pressure. More informed choices.
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-          The listings in this version are demonstration content. They let you experience the
-          product while real property connections are prepared.
+          Nestly displays only real property listings. When no homes are available, we say so
+          clearly rather than fill your search with invented offers.
         </p>
       </div>
     </InfoPage>

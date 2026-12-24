@@ -46,7 +46,7 @@ function EnquiriesContent() {
     return (
       <EmptyProperties
         title="No enquiries yet"
-        description="Open a demonstration home and ask a question. Your enquiry will be saved here."
+        description="Open a listed home and ask a question. Your enquiry will be saved here."
       />
     );
   return (

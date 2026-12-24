@@ -6,7 +6,7 @@ import { getStudentDashboard } from "@/lib/student.functions";
 export function useStudentDashboard() {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ["student-dashboard"],
+    queryKey: ["student-dashboard", user?.id],
     queryFn: () => getStudentDashboard(),
     enabled: Boolean(user),
   });
