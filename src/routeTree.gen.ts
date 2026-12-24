@@ -16,6 +16,7 @@ import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ForgotEmailRouteImport } from './routes/forgot-email'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LandlordDashboardRouteImport } from './routes/landlord-dashboard'
 import { Route as ListAHouseRouteImport } from './routes/list-a-house'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -61,6 +62,11 @@ const ForgotEmailRoute = ForgotEmailRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandlordDashboardRoute = LandlordDashboardRouteImport.update({
+  id: '/landlord-dashboard',
+  path: '/landlord-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListAHouseRoute = ListAHouseRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
@@ -260,6 +272,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ForgotEmailRoute: typeof ForgotEmailRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LandlordDashboardRoute: typeof LandlordDashboardRoute
   ListAHouseRoute: typeof ListAHouseRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landlord-dashboard': {
+      id: '/landlord-dashboard'
+      path: '/landlord-dashboard'
+      fullPath: '/landlord-dashboard'
+      preLoaderRoute: typeof LandlordDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/list-a-house': {
@@ -435,6 +455,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ForgotEmailRoute: ForgotEmailRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LandlordDashboardRoute: LandlordDashboardRoute,
   ListAHouseRoute: ListAHouseRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
