@@ -26,10 +26,10 @@ const registerSchema = z
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create your student account — Nestly" },
-      { name: "description", content: "Create a privacy-first Nestly student account." },
-      { property: "og:title", content: "Create your student account — Nestly" },
-      { property: "og:description", content: "Create a privacy-first Nestly student account." },
+      { title: "Create your student account — NESTLY" },
+      { name: "description", content: "Create a privacy-first NESTLY student account." },
+      { property: "og:title", content: "Create your student account — NESTLY" },
+      { property: "og:description", content: "Create a privacy-first NESTLY student account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -88,7 +88,7 @@ function RegisterPage() {
 
   if (submitted)
     return (
-      <AuthLayout title="Check your inbox" description="Your Nestly account is almost ready.">
+      <AuthLayout title="Check your inbox" description="Your NESTLY account is almost ready.">
         <div className="rounded-3xl border border-primary/30 bg-primary/10 p-6 text-center">
           <CheckCircle2 className="mx-auto size-10 text-primary" />
           <h2 className="mt-4 text-xl font-extrabold">Confirm your email</h2>
@@ -189,7 +189,7 @@ function RegisterPage() {
           <ArrowRight />
         </Button>
         <p className="text-center text-xs leading-5 text-muted-foreground">
-          By creating an account, you agree to Nestly’s{" "}
+          By creating an account, you agree to NESTLY’s{" "}
           <Link to="/privacy" className="text-primary underline">
             privacy notice
           </Link>

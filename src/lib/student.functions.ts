@@ -67,11 +67,11 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
       context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
       context.supabase
         .from("saved_properties")
-        .select("created_at, property:properties(*)")
+        .select("created_at, property:properties(*, property_images(image_url, alt_text, sort_order))")
         .order("created_at", { ascending: false }),
       context.supabase
         .from("recently_viewed")
-        .select("viewed_at, property:properties(*)")
+        .select("viewed_at, property:properties(*, property_images(image_url, alt_text, sort_order))")
         .order("viewed_at", { ascending: false })
         .limit(50),
       context.supabase
@@ -82,7 +82,7 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }),
       context.supabase
         .from("properties")
-        .select("*")
+        .select("*, property_images(image_url, alt_text, sort_order)")
         .eq("is_published", true)
         .eq("is_demo", false)
         .order("created_at", { ascending: false })
@@ -168,8 +168,8 @@ export const createEnquiry = createServerFn({ method: "POST" })
         shared.phone ? `Shared phone: ${shared.phone}` : "Phone not shared",
       ].join("\n");
       await notification.sendOwnerNotification(
-        "New Nestly property enquiry",
-        `Enquiry: ${id}\nProperty: ${propertyResult.data?.title ?? "Nestly property"}\n\n${data.message}\n\n${contactLines}`,
+        "New NESTLY property enquiry",
+        `Enquiry: ${id}\nProperty: ${propertyResult.data?.title ?? "NESTLY property"}\n\n${data.message}\n\n${contactLines}`,
         `enquiry-${id}`,
       );
     }
@@ -241,7 +241,7 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
       import("./notifications.server"),
     ]);
     await notification.sendOwnerNotification(
-      "New Nestly account deletion request",
+      "New NESTLY account deletion request",
       `Request: ${id}\nStudent account: ${userData.user?.email ?? context.userId}\nReason: ${data.reason || "Not provided"}`,
       `deletion-${id}`,
     );
@@ -272,7 +272,7 @@ export const submitRecoveryRequest = createServerFn({ method: "POST" })
     if (!data.trap) {
       const notification = await import("./notifications.server");
       await notification.sendOwnerNotification(
-        "New Nestly account recovery request",
+        "New NESTLY account recovery request",
         `Request: ${id}\nName: ${data.fullName}\nPhone: ${data.phone || "Not provided"}\n\n${data.details || "No additional details"}`,
         `recovery-${id}`,
       );
@@ -304,7 +304,7 @@ export const reportListing = createServerFn({ method: "POST" })
 
     const notification = await import("./notifications.server");
     await notification.sendOwnerNotification(
-      "New Nestly listing report",
+      "New NESTLY listing report",
       `Report: ${id}\nProperty: ${data.propertyId}\nReason: ${data.reason}\n\n${data.details || "No additional details"}`,
       `report-${id}`,
     );

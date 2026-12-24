@@ -4,15 +4,15 @@ import { InfoCard, InfoPage } from "@/components/layout/info-page";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy & safety — Nestly" },
+      { title: "Privacy & safety — NESTLY" },
       {
         name: "description",
-        content: "How Nestly protects student information, contact sharing and account data.",
+        content: "How NESTLY protects student information, contact sharing and account data.",
       },
-      { property: "og:title", content: "Privacy & safety — Nestly" },
+      { property: "og:title", content: "Privacy & safety — NESTLY" },
       {
         property: "og:description",
-        content: "How Nestly protects student information, contact sharing and account data.",
+        content: "How NESTLY protects student information, contact sharing and account data.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -26,13 +26,13 @@ function PrivacyPage() {
     <InfoPage
       eyebrow="your data, your choice"
       title="Privacy is part of the home search."
-      description="Nestly collects only the information needed for student accounts, saved homes and enquiries."
+      description="NESTLY collects only the information needed for student accounts, saved homes and enquiries."
     >
       <div className="grid gap-5 md:grid-cols-2">
         <InfoCard title="What we collect">
           <p>
             Registration asks for your full name, email and password. A phone number is optional.
-            Nestly does not ask for your university, course, year of study, student ID or
+            NESTLY does not ask for your university, course, year of study, student ID or
             residential address.
           </p>
         </InfoCard>
@@ -65,7 +65,7 @@ function PrivacyPage() {
         <InfoCard title="Property information">
           <p>
             Only real property listings are displayed. Confirm availability and details with the
-            property contact before making commitments. Nestly does not collect rental deposits.
+            property contact before making commitments. NESTLY does not collect rental deposits.
           </p>
         </InfoCard>
       </div>

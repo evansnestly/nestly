@@ -14,15 +14,15 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/forgot-email")({
   head: () => ({
     meta: [
-      { title: "Recover your Nestly account" },
+      { title: "Recover your NESTLY account" },
       {
         name: "description",
-        content: "Request secure help recovering your Nestly account without revealing your email.",
+        content: "Request secure help recovering your NESTLY account without revealing your email.",
       },
-      { property: "og:title", content: "Recover your Nestly account" },
+      { property: "og:title", content: "Recover your NESTLY account" },
       {
         property: "og:description",
-        content: "Request secure help recovering your Nestly account without revealing your email.",
+        content: "Request secure help recovering your NESTLY account without revealing your email.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -55,7 +55,7 @@ function ForgotEmailPage() {
         <div className="rounded-3xl border border-primary/30 bg-primary/10 p-6 text-center">
           <CheckCircle2 className="mx-auto size-10 text-primary" />
           <p className="mt-4 text-sm leading-7 text-muted-foreground">
-            If your details can be matched to an account, the Nestly team will use the secure
+            If your details can be matched to an account, the NESTLY team will use the secure
             recovery process. We never reveal registered email addresses here.
           </p>
           <Button asChild variant="outline" className="mt-6 rounded-full">

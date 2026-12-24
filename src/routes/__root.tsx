@@ -29,7 +29,7 @@ function NotFoundComponent() {
           to="/"
           className="mt-7 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Back to Nestly
+          Back to NESTLY
         </Link>
       </div>
     </div>
@@ -79,16 +79,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Nestly — Find your next student home" },
+      { title: "NESTLY — Find your next student home" },
       {
         name: "description",
-        content: "Discover student housing and university rentals across Kenya with Nestly.",
+        content: "Discover student housing and university rentals across Kenya with NESTLY.",
       },
-      { name: "author", content: "Nestly" },
-      { property: "og:title", content: "Nestly — Find your next student home" },
+      { name: "author", content: "NESTLY" },
+      { property: "og:title", content: "NESTLY — Find your next student home" },
       {
         property: "og:description",
-        content: "Discover student housing and university rentals across Kenya with Nestly.",
+        content: "Discover student housing and university rentals across Kenya with NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

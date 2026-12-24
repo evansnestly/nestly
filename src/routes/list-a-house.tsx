@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/list-a-house")({
   head: () => ({
     meta: [
-      { title: "List a house — Nestly" },
+      { title: "List a house — NESTLY" },
       {
         name: "description",
         content:
-          "Nestly landlord tools are coming soon. Learn about the future listing experience.",
+          "NESTLY landlord tools are coming soon. Learn about the future listing experience.",
       },
-      { property: "og:title", content: "List a house — Nestly" },
+      { property: "og:title", content: "List a house — NESTLY" },
       {
         property: "og:description",
         content:
-          "Nestly landlord tools are coming soon. Learn about the future listing experience.",
+          "NESTLY landlord tools are coming soon. Learn about the future listing experience.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function ListAHousePage() {
     <InfoPage
       eyebrow="for property owners"
       title="A better way to meet student tenants is coming."
-      description="Landlord registration and property management are not part of this phase. Nestly is preparing that experience for a future release."
+      description="Landlord registration and property management are not part of this phase. NESTLY is preparing that experience for a future release."
     >
       <div className="rounded-3xl border border-border bg-card p-8 text-center sm:p-12">
         <div className="mx-auto grid size-16 place-items-center rounded-3xl bg-primary/15 text-primary">

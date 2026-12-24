@@ -10,12 +10,12 @@ import { EmptyProperties } from "@/components/properties/empty-properties";
 export const Route = createFileRoute("/_authenticated/enquiries")({
   head: () => ({
     meta: [
-      { title: "Your enquiries — Nestly" },
+      { title: "Your enquiries — NESTLY" },
       {
         name: "description",
         content: "Review your private property enquiries and contact-sharing choices.",
       },
-      { property: "og:title", content: "Your enquiries — Nestly" },
+      { property: "og:title", content: "Your enquiries — NESTLY" },
       {
         property: "og:description",
         content: "Review your private property enquiries and contact-sharing choices.",
@@ -59,7 +59,7 @@ function EnquiriesContent() {
                 {enquiry.status}
               </p>
               <h2 className="mt-2 text-xl font-extrabold">
-                {enquiry.property?.title ?? "Nestly property"}
+                {enquiry.property?.title ?? "NESTLY property"}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
                 {formatDateTime(enquiry.created_at)}

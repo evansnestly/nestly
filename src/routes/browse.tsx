@@ -35,12 +35,12 @@ export const Route = createFileRoute("/browse")({
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(propertyListQuery(deps)),
   head: () => ({
     meta: [
-      { title: "Browse student homes — Nestly" },
+      { title: "Browse student homes — NESTLY" },
       {
         name: "description",
         content: "Search real student accommodation by university, city, budget and availability.",
       },
-      { property: "og:title", content: "Browse student homes — Nestly" },
+      { property: "og:title", content: "Browse student homes — NESTLY" },
       {
         property: "og:description",
         content: "Search real student accommodation by university, city, budget and availability.",

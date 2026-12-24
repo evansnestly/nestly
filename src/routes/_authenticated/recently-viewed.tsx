@@ -9,12 +9,12 @@ import { EmptyProperties } from "@/components/properties/empty-properties";
 export const Route = createFileRoute("/_authenticated/recently-viewed")({
   head: () => ({
     meta: [
-      { title: "Recently viewed homes — Nestly" },
+      { title: "Recently viewed homes — NESTLY" },
       {
         name: "description",
         content: "Return to properties you viewed in your private student account.",
       },
-      { property: "og:title", content: "Recently viewed homes — Nestly" },
+      { property: "og:title", content: "Recently viewed homes — NESTLY" },
       {
         property: "og:description",
         content: "Return to properties you viewed in your private student account.",

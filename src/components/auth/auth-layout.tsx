@@ -26,7 +26,7 @@ export function AuthLayout({
             A home should feel like a possibility.
           </h2>
           <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
-            Nestly brings student housing, clear prices and privacy-first enquiries into one calm
+            NESTLY brings student housing, clear prices and privacy-first enquiries into one calm
             place.
           </p>
           <div className="mt-10 grid gap-4 text-sm text-foreground">
@@ -61,7 +61,7 @@ export function AuthLayout({
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
           <div className="mb-8">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-              Nestly account
+              NESTLY account
             </p>
             <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.05em]">{title}</h1>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p>

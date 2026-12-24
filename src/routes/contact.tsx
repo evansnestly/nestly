@@ -6,15 +6,15 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Nestly" },
+      { title: "Contact NESTLY" },
       {
         name: "description",
-        content: "Find account recovery and property enquiry support on Nestly.",
+        content: "Find account recovery and property enquiry support on NESTLY.",
       },
-      { property: "og:title", content: "Contact Nestly" },
+      { property: "og:title", content: "Contact NESTLY" },
       {
         property: "og:description",
-        content: "Find account recovery and property enquiry support on Nestly.",
+        content: "Find account recovery and property enquiry support on NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -57,7 +57,7 @@ function ContactPage() {
         </InfoCard>
         <InfoCard title="Privacy questions">
           <ShieldCheck className="mb-3 size-6 text-primary" />
-          <p>Read how Nestly handles student data, contact sharing and deletion requests.</p>
+          <p>Read how NESTLY handles student data, contact sharing and deletion requests.</p>
           <Button asChild variant="outline" className="mt-5 rounded-full">
             <Link to="/privacy">
               Read privacy notice <ArrowRight />

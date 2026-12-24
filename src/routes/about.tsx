@@ -4,15 +4,15 @@ import { InfoCard, InfoPage } from "@/components/layout/info-page";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Nestly" },
+      { title: "About NESTLY" },
       {
         name: "description",
-        content: "Nestly is building a clearer, more private student housing experience for Kenya.",
+        content: "NESTLY is building a clearer, more private student housing experience for Kenya.",
       },
-      { property: "og:title", content: "About Nestly" },
+      { property: "og:title", content: "About NESTLY" },
       {
         property: "og:description",
-        content: "Nestly is building a clearer, more private student housing experience for Kenya.",
+        content: "NESTLY is building a clearer, more private student housing experience for Kenya.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -24,9 +24,9 @@ export const Route = createFileRoute("/about")({
 function AboutPage() {
   return (
     <InfoPage
-      eyebrow="why nestly"
+      eyebrow="why NESTLY"
       title="A better beginning for student living."
-      description="Nestly is a Kenyan student accommodation marketplace built around clear discovery, useful details and respect for student privacy."
+      description="NESTLY is a Kenyan student accommodation marketplace built around clear discovery, useful details and respect for student privacy."
     >
       <div className="grid gap-5 md:grid-cols-3">
         <InfoCard title="Clear from the start">
@@ -54,7 +54,7 @@ function AboutPage() {
           Less pressure. More informed choices.
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-          Nestly displays only real property listings. When no homes are available, we say so
+          NESTLY displays only real property listings. When no homes are available, we say so
           clearly rather than fill your search with invented offers.
         </p>
       </div>

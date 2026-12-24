@@ -18,12 +18,12 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(propertyListQuery(homeQuery)),
   head: () => ({
     meta: [
-      { title: "Nestly — Find your next student home" },
+      { title: "NESTLY — Find your next student home" },
       {
         name: "description",
         content: "Student housing and university rentals made simple across Kenya.",
       },
-      { property: "og:title", content: "Nestly — Find your next student home" },
+      { property: "og:title", content: "NESTLY — Find your next student home" },
       {
         property: "og:description",
         content: "Student housing and university rentals made simple across Kenya.",
@@ -58,14 +58,14 @@ function HomePage() {
               <Sparkles className="size-4 text-primary" /> Student living, reimagined
             </div>
             <h1 className="text-6xl font-extrabold leading-[0.93] tracking-[-0.075em] text-foreground sm:text-7xl lg:text-[7.5rem]">
-              find your next
+              Find a place you'll love
+              <span className="mt-1 block font-accent text-7xl leading-[0.9] tracking-normal text-primary sm:text-8xl lg:text-[8.5rem]">
+                calling home.
+              </span>
             </h1>
-            <p className="mt-1 font-accent text-7xl leading-[0.9] text-primary sm:text-8xl lg:text-[8.5rem]">
-              student home
-            </p>
             <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Student housing and university rentals made simple. Find a space that lets you focus
-              on what comes next.
+              NESTLY helps students discover accommodation across Kenya. Explore locations, compare
+              prices and find a space that fits your student life.
             </p>
             <form
               onSubmit={submitSearch}
@@ -77,6 +77,8 @@ function HomePage() {
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
+                  type="search"
+                  maxLength={120}
                   placeholder="Search by university or city..."
                   aria-label="Search by university or city"
                   className="h-12 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0"
@@ -167,8 +169,8 @@ function HomePage() {
         ) : (
           <div className="mt-8">
             <EmptyProperties
-              title="New homes are on their way"
-              description="Real property listings will appear here when they are added to Nestly."
+              title="No accommodation available yet. Check back soon."
+              description=""
             />
           </div>
         )}
@@ -182,7 +184,7 @@ function HomePage() {
               More living, learning and becoming.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">
-              Nestly keeps the search clear: realistic prices, useful details and a private way to
+              NESTLY keeps the search clear: realistic prices, useful details and a private way to
               ask questions before you make a move.
             </p>
           </div>
@@ -205,9 +207,18 @@ function HomePage() {
             <Feature
               icon={<Check />}
               title="No rental deposits"
-              text="Nestly does not collect rental deposits in this phase. Take your time and ask questions."
+              text="NESTLY does not collect rental deposits in this phase. Take your time and ask questions."
             />
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
+        <h2 className="text-4xl font-extrabold tracking-[-0.05em]">How NESTLY Works</h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <Feature icon={<Search />} title="Discover" text="Explore available student accommodation." />
+          <Feature icon={<MapPin />} title="Compare" text="Compare prices, locations and amenities." />
+          <Feature icon={<Check />} title="Find Your Home" text="Connect with property owners." />
         </div>
       </section>
 

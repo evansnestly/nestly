@@ -33,15 +33,15 @@ export const Route = createFileRoute("/properties/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Student home"} — Nestly` },
+      { title: `${loaderData?.title ?? "Student home"} — NESTLY` },
       {
         name: "description",
-        content: loaderData?.description ?? "View student accommodation details on Nestly.",
+        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
       },
-      { property: "og:title", content: `${loaderData?.title ?? "Student home"} — Nestly` },
+      { property: "og:title", content: `${loaderData?.title ?? "Student home"} — NESTLY` },
       {
         property: "og:description",
-        content: loaderData?.description ?? "View student accommodation details on Nestly.",
+        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -154,7 +154,7 @@ function PropertyDetailsPage() {
             <EnquiryDialog property={property} />
             <ReportDialog property={property} />
             <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-              No rental deposits are collected on Nestly.
+              No rental deposits are collected on NESTLY.
             </p>
           </aside>
         </div>
@@ -210,7 +210,7 @@ function PropertyNotFound() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 text-center">
       <div>
         <h1 className="text-3xl font-extrabold">This home is no longer listed.</h1>
-        <p className="mt-3 text-muted-foreground">Explore other real homes on Nestly.</p>
+        <p className="mt-3 text-muted-foreground">Explore other real homes on NESTLY.</p>
         <Button asChild className="mt-6 rounded-full">
           <Link to="/browse">Browse homes</Link>
         </Button>

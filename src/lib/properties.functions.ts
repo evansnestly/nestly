@@ -17,7 +17,7 @@ const filtersSchema = z.object({
 export const listProperties = createServerFn({ method: "GET" })
   .inputValidator((data) => filtersSchema.parse(data))
   .handler(async ({ data }): Promise<Property[]> => {
-    let query = supabase.from("properties").select("*").eq("is_published", true);
+    let query = supabase.from("properties").select("*, property_images(image_url, alt_text, sort_order)").eq("is_published", true);
 
     if (data.q) {
       const term = data.q.replace(/[%,()]/g, " ").trim();
@@ -48,7 +48,7 @@ export const getPropertyBySlug = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Property | null> => {
     const { data: property, error } = await supabase
       .from("properties")
-      .select("*")
+      .select("*, property_images(image_url, alt_text, sort_order)")
       .eq("slug", data.slug)
       .eq("is_published", true)
       .maybeSingle();

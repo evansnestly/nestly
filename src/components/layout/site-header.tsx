@@ -82,7 +82,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           ) : (
             <Button asChild size="sm" className="rounded-full px-5">
               <Link to="/register">
-                Join Nestly <ArrowUpRight />
+                Join NESTLY <ArrowUpRight />
               </Link>
             </Button>
           )}

@@ -13,15 +13,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
     meta: [
-      { title: "Reset your password — Nestly" },
+      { title: "Reset your password — NESTLY" },
       {
         name: "description",
-        content: "Reset your Nestly password through your email or verified phone.",
+        content: "Reset your NESTLY password through your email or verified phone.",
       },
-      { property: "og:title", content: "Reset your password — Nestly" },
+      { property: "og:title", content: "Reset your password — NESTLY" },
       {
         property: "og:description",
-        content: "Reset your Nestly password through your email or verified phone.",
+        content: "Reset your NESTLY password through your email or verified phone.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

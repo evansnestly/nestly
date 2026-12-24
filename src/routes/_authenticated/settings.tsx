@@ -22,15 +22,15 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "Account settings — Nestly" },
+      { title: "Account settings — NESTLY" },
       {
         name: "description",
-        content: "Manage your Nestly student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
       },
-      { property: "og:title", content: "Account settings — Nestly" },
+      { property: "og:title", content: "Account settings — NESTLY" },
       {
         property: "og:description",
-        content: "Manage your Nestly student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,7 +43,7 @@ function SettingsPage() {
   return (
     <DashboardShell
       title="Account settings"
-      description="Keep your details current and decide exactly what Nestly shares."
+      description="Keep your details current and decide exactly what NESTLY shares."
     >
       <SettingsContent />
     </DashboardShell>
@@ -103,7 +103,7 @@ function ProfileSection({ profile }: { profile: Profile | null }) {
           />
         </div>
         <p className="text-xs leading-5 text-muted-foreground">
-          Nestly never asks for your course, year of study, student ID or residential address.
+          NESTLY never asks for your course, year of study, student ID or residential address.
         </p>
         <Button
           type="submit"
@@ -441,7 +441,7 @@ function DeletionSection() {
     >
       {done ? (
         <p className="rounded-2xl bg-success/10 p-4 text-sm text-success">
-          Your request has been recorded. The Nestly team will follow the secure deletion process.
+          Your request has been recorded. The NESTLY team will follow the secure deletion process.
         </p>
       ) : (
         <form

@@ -8,13 +8,13 @@ export function NestlyLogo({ className }: { className?: string }) {
     <Link
       to="/"
       className={cn("group inline-flex items-center gap-3", className)}
-      aria-label="Nestly home"
+      aria-label="NESTLY home"
     >
       <span className="grid size-10 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:-rotate-3">
         <House className="size-5" strokeWidth={2.4} />
       </span>
       <span className="text-2xl font-extrabold tracking-[-0.06em] text-foreground">
-        nestly<span className="text-primary">.</span>
+        NESTLY<span className="text-primary">.</span>
       </span>
     </Link>
   );

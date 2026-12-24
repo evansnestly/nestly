@@ -26,7 +26,7 @@ export function SiteFooter() {
               Browse homes
             </Link>
             <Link to="/about" className="hover:text-primary">
-              About Nestly
+              About NESTLY
             </Link>
             <Link to="/list-a-house" className="hover:text-primary">
               List a house
@@ -48,7 +48,13 @@ export function SiteFooter() {
               Create account
             </Link>
             <Link to="/privacy" className="hover:text-primary">
-              Privacy & safety
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-primary">
+              Terms and Conditions
+            </Link>
+            <Link to="/contact" className="hover:text-primary">
+              Help &amp; Support
             </Link>
             <Link to="/forgot-email" className="inline-flex items-center gap-1 hover:text-primary">
               Account recovery <ArrowUpRight className="size-3.5" />
@@ -57,7 +63,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-border px-5 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-        <span>© 2026 Nestly. Student housing, made simpler.</span>
+        <span>© 2026 NESTLY. Student housing, made simpler.</span>
         <span>Your personal information stays private.</span>
       </div>
     </footer>

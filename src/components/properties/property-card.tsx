@@ -7,6 +7,21 @@ import { useSavedProperties } from "@/hooks/use-saved-properties";
 import { Button } from "@/components/ui/button";
 
 export function PropertyArt({ property, large = false }: { property: Property; large?: boolean }) {
+  const image = property.property_images?.slice().sort((a, b) => a.sort_order - b.sort_order)[0];
+  if (image?.image_url) {
+    return (
+      <div className={`relative overflow-hidden bg-property-art ${large ? "min-h-[360px] rounded-3xl" : "aspect-[4/3] rounded-t-3xl"}`}>
+        <img
+          src={image.image_url}
+          alt={image.alt_text || property.title}
+          width={1200}
+          height={900}
+          {...(large ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+          className="absolute inset-0 size-full object-cover"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={`relative overflow-hidden bg-property-art ${large ? "min-h-[360px] rounded-3xl" : "aspect-[4/3] rounded-t-3xl"}`}
@@ -17,7 +32,7 @@ export function PropertyArt({ property, large = false }: { property: Property; l
       <div className="relative flex h-full min-h-[inherit] flex-col justify-between p-6">
         <div className="flex items-center justify-between">
           <span className="rounded-full border border-primary-foreground/20 px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-primary-foreground/80">
-            Nestly living
+            NESTLY living
           </span>
           <Building2 className="size-8 text-primary-foreground/70" strokeWidth={1.4} />
         </div>
@@ -26,7 +41,7 @@ export function PropertyArt({ property, large = false }: { property: Property; l
             a place to begin
           </p>
           <p className="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground/60">
-            Photography coming later
+            No property photo provided
           </p>
         </div>
       </div>

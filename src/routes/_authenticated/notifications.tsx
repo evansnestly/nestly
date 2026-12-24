@@ -14,9 +14,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
     meta: [
-      { title: "Notifications — Nestly" },
+      { title: "Notifications — NESTLY" },
       { name: "description", content: "Your private account and property enquiry updates." },
-      { property: "og:title", content: "Notifications — Nestly" },
+      { property: "og:title", content: "Notifications — NESTLY" },
       { property: "og:description", content: "Your private account and property enquiry updates." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -12,15 +12,15 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — Nestly" },
+      { title: "Sign in — NESTLY" },
       {
         name: "description",
-        content: "Sign in to your Nestly student account with email or verified phone.",
+        content: "Sign in to your NESTLY student account with email or verified phone.",
       },
-      { property: "og:title", content: "Sign in — Nestly" },
+      { property: "og:title", content: "Sign in — NESTLY" },
       {
         property: "og:description",
-        content: "Sign in to your Nestly student account with email or verified phone.",
+        content: "Sign in to your NESTLY student account with email or verified phone.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -11,15 +11,15 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Choose a new password — Nestly" },
+      { title: "Choose a new password — NESTLY" },
       {
         name: "description",
-        content: "Choose a new password after opening your secure Nestly recovery link.",
+        content: "Choose a new password after opening your secure NESTLY recovery link.",
       },
-      { property: "og:title", content: "Choose a new password — Nestly" },
+      { property: "og:title", content: "Choose a new password — NESTLY" },
       {
         property: "og:description",
-        content: "Choose a new password after opening your secure Nestly recovery link.",
+        content: "Choose a new password after opening your secure NESTLY recovery link.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
