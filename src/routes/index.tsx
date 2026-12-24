@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  BadgeCheck,
   Banknote,
   Building2,
   Check,
@@ -15,13 +13,9 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { propertyListQuery } from "@/lib/property-queries";
-import { formatKes } from "@/lib/format";
 import { useAuth } from "@/lib/auth-context";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { PropertyCard } from "@/components/properties/property-card";
-import { EmptyProperties } from "@/components/properties/empty-properties";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -32,7 +26,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const homeQuery = { limit: 3, sort: "newest", availability: "available" };
 const accommodationTypes = [
   "Bedsitter",
   "Single room",
@@ -67,12 +60,6 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const {
-    data: properties,
-    error: propertiesError,
-    isPending: propertiesLoading,
-    refetch: refetchProperties,
-  } = useQuery(propertyListQuery(homeQuery));
   const { loading, user } = useAuth();
   const navigate = Route.useNavigate();
   const [location, setLocation] = useState("");
@@ -80,11 +67,6 @@ function HomePage() {
   const [minimumRent, setMinimumRent] = useState("");
   const [maximumRent, setMaximumRent] = useState("");
   const [searchError, setSearchError] = useState("");
-  const featured = properties?.[0];
-  const featuredImage = featured?.property_images
-    ?.slice()
-    .sort((left, right) => (left.sort_order ?? 0) - (right.sort_order ?? 0))[0];
-
   useEffect(() => {
     if (!loading && user) void navigate({ to: "/dashboard", replace: true });
   }, [loading, navigate, user]);
@@ -122,7 +104,7 @@ function HomePage() {
         <div className="absolute inset-0 bg-aurora" />
         <div className="absolute -left-40 top-1/3 size-96 rounded-full bg-violet/20 blur-3xl" />
         <div className="absolute -right-36 top-24 size-96 rounded-full bg-primary/10 blur-3xl" />
-        <SiteHeader overlay homepage />
+        <SiteHeader overlay />
         <main className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-12 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pt-24">
           <div className="py-8 lg:py-12">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/80">
@@ -139,6 +121,21 @@ function HomePage() {
               Discover student accommodation that suits your lifestyle, location and budget. Your
               next home is just a search away.
             </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="rounded-full px-7">
+                <Link to="/accommodation">
+                  Explore Accommodation <ArrowRight />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="rounded-full border-primary/40 bg-background/40 px-7"
+              >
+                <Link to="/account">Create Account / Login</Link>
+              </Button>
+            </div>
 
             <form
               onSubmit={submitSearch}
@@ -250,120 +247,71 @@ function HomePage() {
 
           <div className="relative mx-auto w-full max-w-xl lg:py-10">
             <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-primary/20 via-transparent to-violet/20 blur-2xl" />
-            {featured && featuredImage ? (
-              <Link
-                to="/properties/$slug"
-                params={{ slug: featured.slug }}
-                className="group relative block overflow-hidden rounded-[2rem] border border-white/10 bg-card shadow-2xl shadow-black/30"
-                aria-label={`View ${featured.title}`}
-              >
-                <img
-                  src={featuredImage.image_url}
-                  alt={featuredImage.alt_text || featured.title}
-                  className="aspect-[4/4.5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/5" />
-                <div className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-2 text-xs font-bold text-white backdrop-blur-md">
-                  <BadgeCheck className="size-4 text-primary" /> Real student accommodation
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-violet-deep via-background to-primary/20 p-7 shadow-2xl shadow-black/30 sm:p-9">
+              <div className="absolute -right-10 -top-10 size-52 rounded-full border border-primary/20" />
+              <div className="absolute -bottom-16 -left-16 size-64 rounded-full border border-primary/15" />
+              <div className="relative">
+                <div className="grid size-16 place-items-center rounded-3xl border border-primary/25 bg-primary/10 text-primary">
+                  <Building2 className="size-8" />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                    {featured.accommodation_type}
-                  </p>
-                  <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    {featured.title}
-                  </h2>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm text-white/80">
-                    <MapPin className="size-4" />
-                    {featured.neighborhood}, {featured.city}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-white/20 pt-4">
-                    <p className="font-bold">
-                      <span className="text-lg">{formatKes(featured.monthly_rent_kes)}</span>
-                      <span className="ml-1 text-xs font-medium text-white/70">/ month</span>
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                  Better connections start here
+                </p>
+                <h2 className="mt-3 max-w-sm text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+                  A place for students and the people who house them.
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">
+                  Discover genuine accommodation, compare clear details and make thoughtful
+                  connections through NESTLY.
+                </p>
+                <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-background/35 p-4">
+                    <p className="text-sm font-extrabold">For students</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Explore options that fit your life and budget.
                     </p>
-                    <span className="inline-flex items-center gap-2 text-sm font-bold">
-                      View details{" "}
-                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                    </span>
                   </div>
-                </div>
-              </Link>
-            ) : (
-              <div className="relative grid aspect-[4/4.5] place-items-center overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-violet-deep via-background to-primary/20 p-8 text-center shadow-2xl shadow-black/30">
-                <div className="absolute left-8 top-10 size-40 rounded-full border border-primary/20" />
-                <div className="absolute bottom-8 right-7 size-56 rounded-full border border-primary/15" />
-                <div className="relative max-w-xs">
-                  <div className="mx-auto grid size-20 place-items-center rounded-3xl border border-primary/25 bg-primary/10 text-primary">
-                    <Building2 className="size-9" />
+                  <div className="rounded-2xl border border-white/10 bg-background/35 p-4">
+                    <p className="text-sm font-extrabold">For landlords</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Connect with students looking for a home.
+                    </p>
                   </div>
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                    A better way to settle in
-                  </p>
-                  <p className="mt-3 text-3xl font-extrabold tracking-tight text-foreground">
-                    Your next chapter starts with a good search.
-                  </p>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    Browse real student homes and compare the details that matter to you.
-                  </p>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         </main>
       </section>
 
-      <section id="featured" className="mx-auto max-w-7xl scroll-mt-8 px-5 py-20 sm:px-8 lg:px-10">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-              Real homes, real details
+              About NESTLY
             </p>
             <h2 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">
-              Explore Student Accommodation
+              One place to find a better fit.
             </h2>
           </div>
-          <Button asChild variant="outline" className="w-fit rounded-full">
-            <Link to="/browse">
-              Find accommodation <ArrowRight />
-            </Link>
-          </Button>
-        </div>
-        {propertiesLoading ? (
-          <p role="status" className="mt-8 text-sm text-muted-foreground">
-            Loading available accommodation...
+          <p className="max-w-2xl text-base leading-8 text-muted-foreground">
+            NESTLY brings students searching for accommodation together with landlords who have
+            spaces to offer. We make it easier to discover genuine property listings, understand
+            rental details and take the next step with confidence.
           </p>
-        ) : propertiesError ? (
-          <div
-            role="alert"
-            className="mt-8 flex flex-col gap-4 rounded-3xl border border-destructive/30 bg-destructive/5 p-5 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <p className="text-sm leading-6 text-muted-foreground">
-              Available accommodation could not be loaded. Please try again.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-fit rounded-full"
-              onClick={() => void refetchProperties()}
-            >
-              Retry
-            </Button>
-          </div>
-        ) : properties?.length ? (
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {properties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-8">
-            <EmptyProperties
-              title="No accommodation available yet. Check back soon."
-              description=""
-            />
-          </div>
-        )}
+        </div>
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <Feature
+            icon={<Search />}
+            title="For students"
+            text="Discover suitable accommodation by location, type and budget, then compare the details that matter before making an inquiry."
+          />
+          <Feature
+            icon={<Building2 />}
+            title="For landlords"
+            text="Give your accommodation visibility with students looking for housing and connect with them through property inquiries."
+          />
+        </div>
       </section>
 
       <section id="how-it-works" className="scroll-mt-8 border-y border-border bg-violet-deep/25">
@@ -399,11 +347,11 @@ function HomePage() {
         </div>
       </section>
 
-      <section id="about-us" className="mx-auto max-w-7xl scroll-mt-8 px-5 py-20 sm:px-8 lg:px-10">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-              Why choose NESTLY?
+              Why Students Choose NESTLY
             </p>
             <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.05em] sm:text-5xl">
               Find your next home with confidence.
@@ -438,6 +386,41 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="border-y border-border bg-violet-deep/25">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+              Why Landlords Should Join NESTLY
+            </p>
+            <h2 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">
+              Connect your property with students looking for a home.
+            </h2>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Feature
+              icon={<Sparkles />}
+              title="Greater visibility"
+              text="Help more students discover your accommodation through the NESTLY marketplace."
+            />
+            <Feature
+              icon={<Search />}
+              title="Reach student seekers"
+              text="Put your property in front of students searching by location and budget."
+            />
+            <Feature
+              icon={<Building2 />}
+              title="Listing management"
+              text="NESTLY is building tools for landlords to manage their property listings."
+            />
+            <Feature
+              icon={<MessageCircle />}
+              title="Student enquiries"
+              text="Give students a platform to ask about your accommodation."
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-10">
         <div className="relative overflow-hidden rounded-[2rem] border border-primary/20 bg-gradient-to-br from-violet-deep via-card to-primary/10 px-6 py-12 sm:px-10 sm:py-16">
           <div className="absolute -right-16 -top-20 size-64 rounded-full border border-primary/20" />
@@ -457,6 +440,42 @@ function HomePage() {
               <Link to="/list-a-house">
                 List Your Property <ArrowRight />
               </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto max-w-7xl px-5 py-20 text-center sm:px-8 lg:px-10">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
+            Take your next step
+          </p>
+          <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">
+            Find your space. Find your home.
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
+            Explore accommodation, connect with NESTLY or access your account.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild className="rounded-full">
+              <Link to="/accommodation">
+                Explore Accommodation <ArrowRight />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link to="/inquiry">Send Inquiry</Link>
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link to="/account">Account</Link>
+            </Button>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link to="/list-a-house">List Your Property</Link>
+            </Button>
+            <Button asChild variant="ghost" className="rounded-full">
+              <Link to="/login">Log In</Link>
+            </Button>
+            <Button asChild variant="ghost" className="rounded-full">
+              <Link to="/register">Create Account</Link>
             </Button>
           </div>
         </div>

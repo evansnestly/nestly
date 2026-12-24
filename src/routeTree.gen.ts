@@ -12,10 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccommodationRouteImport } from './routes/accommodation'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ForgotEmailRouteImport } from './routes/forgot-email'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as InquiryRouteImport } from './routes/inquiry'
 import { Route as LandlordDashboardRouteImport } from './routes/landlord-dashboard'
 import { Route as ListAHouseRouteImport } from './routes/list-a-house'
 import { Route as LoginRouteImport } from './routes/login'
@@ -44,6 +47,16 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccommodationRoute = AccommodationRouteImport.update({
+  id: '/accommodation',
+  path: '/accommodation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrowseRoute = BrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
@@ -62,6 +75,11 @@ const ForgotEmailRoute = ForgotEmailRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InquiryRoute = InquiryRouteImport.update({
+  id: '/inquiry',
+  path: '/inquiry',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LandlordDashboardRoute = LandlordDashboardRouteImport.update({
@@ -135,10 +153,13 @@ const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accommodation': typeof AccommodationRoute
+  '/account': typeof AccountRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/inquiry': typeof InquiryRoute
   '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
@@ -156,10 +177,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accommodation': typeof AccommodationRoute
+  '/account': typeof AccountRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/inquiry': typeof InquiryRoute
   '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
@@ -179,10 +203,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/accommodation': typeof AccommodationRoute
+  '/account': typeof AccountRoute
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/inquiry': typeof InquiryRoute
   '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
@@ -202,10 +229,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/accommodation'
+    | '/account'
     | '/browse'
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/inquiry'
     | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
@@ -223,10 +253,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/accommodation'
+    | '/account'
     | '/browse'
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/inquiry'
     | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
@@ -245,10 +278,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/accommodation'
+    | '/account'
     | '/browse'
     | '/contact'
     | '/forgot-email'
     | '/forgot-password'
+    | '/inquiry'
     | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
@@ -268,10 +304,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AccommodationRoute: typeof AccommodationRoute
+  AccountRoute: typeof AccountRoute
   BrowseRoute: typeof BrowseRoute
   ContactRoute: typeof ContactRoute
   ForgotEmailRoute: typeof ForgotEmailRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  InquiryRoute: typeof InquiryRoute
   LandlordDashboardRoute: typeof LandlordDashboardRoute
   ListAHouseRoute: typeof ListAHouseRoute
   LoginRoute: typeof LoginRoute
@@ -304,6 +343,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accommodation': {
+      id: '/accommodation'
+      path: '/accommodation'
+      fullPath: '/accommodation'
+      preLoaderRoute: typeof AccommodationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/browse': {
       id: '/browse'
       path: '/browse'
@@ -330,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inquiry': {
+      id: '/inquiry'
+      path: '/inquiry'
+      fullPath: '/inquiry'
+      preLoaderRoute: typeof InquiryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/landlord-dashboard': {
@@ -451,10 +511,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AccommodationRoute: AccommodationRoute,
+  AccountRoute: AccountRoute,
   BrowseRoute: BrowseRoute,
   ContactRoute: ContactRoute,
   ForgotEmailRoute: ForgotEmailRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  InquiryRoute: InquiryRoute,
   LandlordDashboardRoute: LandlordDashboardRoute,
   ListAHouseRoute: ListAHouseRoute,
   LoginRoute: LoginRoute,
