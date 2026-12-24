@@ -3,15 +3,15 @@ import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
 import { NestlyLogo } from "@/components/layout/nestly-logo";
 
-export function SiteFooter() {
+export function SiteFooter({ brandTagline }: { brandTagline?: string } = {}) {
   return (
     <footer className="border-t border-border bg-violet-deep/30">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
         <div>
           <NestlyLogo />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">
-            Student housing, made simpler. Discover rentals across Kenya and find your next home
-            with a private student account.
+            {brandTagline ??
+              "Student housing, made simpler. Discover rentals across Kenya and find your next home with a private student account."}
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-xs font-semibold text-muted-foreground">
             <ShieldCheck className="size-4 text-primary" /> Privacy-first by design
@@ -50,9 +50,9 @@ export function SiteFooter() {
             <Link to="/privacy" className="hover:text-primary">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="hover:text-primary">
+            <span aria-disabled="true" title="Terms and Conditions page is not available yet">
               Terms and Conditions
-            </Link>
+            </span>
             <Link to="/contact" className="hover:text-primary">
               Help &amp; Support
             </Link>

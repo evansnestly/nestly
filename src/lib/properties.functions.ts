@@ -4,20 +4,32 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Property, PropertyFilters } from "@/lib/types";
 
-const filtersSchema = z.object({
-  q: z.string().max(120).optional(),
-  maxRent: z.number().positive().optional(),
-  type: z.string().max(80).optional(),
-  city: z.string().max(80).optional(),
-  availability: z.string().max(40).optional(),
-  sort: z.string().max(40).optional(),
-  limit: z.number().int().positive().max(50).optional(),
-});
+const filtersSchema = z
+  .object({
+    q: z.string().max(120).optional(),
+    minRent: z.number().positive().optional(),
+    maxRent: z.number().positive().optional(),
+    type: z.string().max(80).optional(),
+    city: z.string().max(80).optional(),
+    availability: z.string().max(40).optional(),
+    sort: z.string().max(40).optional(),
+    limit: z.number().int().positive().max(50).optional(),
+  })
+  .refine(
+    ({ minRent, maxRent }) => minRent === undefined || maxRent === undefined || minRent <= maxRent,
+    {
+      message: "Minimum rent must not exceed maximum rent.",
+    },
+  );
 
 export const listProperties = createServerFn({ method: "GET" })
   .inputValidator((data) => filtersSchema.parse(data))
   .handler(async ({ data }): Promise<Property[]> => {
-    let query = supabase.from("properties").select("*, property_images(image_url, alt_text, sort_order)").eq("is_published", true);
+    let query = supabase
+      .from("properties")
+      .select("*, property_images(image_url, alt_text, sort_order)")
+      .eq("is_published", true)
+      .eq("is_demo", false);
 
     if (data.q) {
       const term = data.q.replace(/[%,()]/g, " ").trim();
@@ -27,6 +39,7 @@ export const listProperties = createServerFn({ method: "GET" })
         );
       }
     }
+    if (data.minRent) query = query.gte("monthly_rent_kes", data.minRent);
     if (data.maxRent) query = query.lte("monthly_rent_kes", data.maxRent);
     if (data.type) query = query.eq("accommodation_type", data.type);
     if (data.city) query = query.eq("city", data.city);
@@ -51,6 +64,7 @@ export const getPropertyBySlug = createServerFn({ method: "GET" })
       .select("*, property_images(image_url, alt_text, sort_order)")
       .eq("slug", data.slug)
       .eq("is_published", true)
+      .eq("is_demo", false)
       .maybeSingle();
     if (error) throw new Error("This property could not be loaded.");
     return property;

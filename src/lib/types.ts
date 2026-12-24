@@ -1,13 +1,17 @@
 import type { Database } from "@/integrations/supabase/types";
 
 export type Property = Database["public"]["Tables"]["properties"]["Row"] & {
-  property_images?: Pick<Database["public"]["Tables"]["property_images"]["Row"], "image_url" | "alt_text" | "sort_order">[];
+  property_images?: Pick<
+    Database["public"]["Tables"]["property_images"]["Row"],
+    "image_url" | "alt_text" | "sort_order"
+  >[];
 };
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type StudentNotification = Database["public"]["Tables"]["notifications"]["Row"];
 
 export interface PropertyFilters {
   q?: string | undefined;
+  minRent?: number | undefined;
   maxRent?: number | undefined;
   type?: string | undefined;
   city?: string | undefined;

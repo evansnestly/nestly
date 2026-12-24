@@ -22,6 +22,7 @@ import {
 
 const searchSchema = z.object({
   q: z.string().optional(),
+  minRent: z.coerce.number().optional(),
   maxRent: z.coerce.number().optional(),
   type: z.string().optional(),
   city: z.string().optional(),
@@ -57,7 +58,9 @@ function BrowsePage() {
   const { data: properties } = useSuspenseQuery(propertyListQuery(search));
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(search.q ?? "");
-  const [budget, setBudget] = useState(search.maxRent?.toString() ?? "");
+  const [minimumBudget, setMinimumBudget] = useState(search.minRent?.toString() ?? "");
+  const [maximumBudget, setMaximumBudget] = useState(search.maxRent?.toString() ?? "");
+  const [budgetError, setBudgetError] = useState("");
 
   const updateFilter = (key: "type" | "city" | "availability" | "sort", value: string) => {
     void navigate({
@@ -71,20 +74,38 @@ function BrowsePage() {
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const maxRent = Number(budget);
+    const minRent = minimumBudget ? Number(minimumBudget) : undefined;
+    const maxRent = maximumBudget ? Number(maximumBudget) : undefined;
+    if (
+      (minRent !== undefined && !Number.isFinite(minRent)) ||
+      (maxRent !== undefined && !Number.isFinite(maxRent)) ||
+      (minRent !== undefined && minRent <= 0) ||
+      (maxRent !== undefined && maxRent <= 0)
+    ) {
+      setBudgetError("Enter a valid rent range.");
+      return;
+    }
+    if (minRent !== undefined && maxRent !== undefined && minRent > maxRent) {
+      setBudgetError("Minimum rent must not exceed maximum rent.");
+      return;
+    }
+    setBudgetError("");
     void navigate({
       to: ".",
       search: (prev) => ({
         ...prev,
         q: query.trim() || undefined,
-        maxRent: budget && Number.isFinite(maxRent) ? maxRent : undefined,
+        minRent: minRent || undefined,
+        maxRent: maxRent || undefined,
       }),
     });
   };
 
   const clearFilters = () => {
     setQuery("");
-    setBudget("");
+    setMinimumBudget("");
+    setMaximumBudget("");
+    setBudgetError("");
     void navigate({ to: ".", search: {} });
   };
 
@@ -107,7 +128,7 @@ function BrowsePage() {
           <div className="rounded-3xl border border-border bg-card p-4 sm:p-5">
             <form
               onSubmit={submitSearch}
-              className="grid gap-4 lg:grid-cols-[1.4fr_0.7fr_auto] lg:items-end"
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_0.7fr_auto] lg:items-end"
             >
               <div>
                 <Label htmlFor="browse-search">University or city</Label>
@@ -123,15 +144,28 @@ function BrowsePage() {
                 </div>
               </div>
               <div>
+                <Label htmlFor="min-rent">Minimum monthly rent (KSh)</Label>
+                <Input
+                  id="min-rent"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={minimumBudget}
+                  onChange={(event) => setMinimumBudget(event.target.value)}
+                  placeholder="No minimum"
+                  className="mt-2 h-11 rounded-2xl bg-surface"
+                />
+              </div>
+              <div>
                 <Label htmlFor="max-rent">Maximum monthly rent (KSh)</Label>
                 <Input
                   id="max-rent"
                   type="number"
                   min="0"
-                  step="500"
-                  value={budget}
-                  onChange={(event) => setBudget(event.target.value)}
-                  placeholder="e.g. 20000"
+                  step="1"
+                  value={maximumBudget}
+                  onChange={(event) => setMaximumBudget(event.target.value)}
+                  placeholder="No maximum"
                   className="mt-2 h-11 rounded-2xl bg-surface"
                 />
               </div>
@@ -139,6 +173,11 @@ function BrowsePage() {
                 <Search /> Apply search
               </Button>
             </form>
+            {budgetError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {budgetError}
+              </p>
+            )}
             <div className="mt-5 grid gap-3 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-5">
               <FilterSelect
                 label="Type"
