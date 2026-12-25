@@ -67,11 +67,11 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
       context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
       context.supabase
         .from("saved_properties")
-        .select("created_at, property:properties(*, property_images(image_url, alt_text, sort_order))")
+        .select("created_at, property:properties(*, property_images(image_url, alt_text, sort_order, storage_path))")
         .order("created_at", { ascending: false }),
       context.supabase
         .from("recently_viewed")
-        .select("viewed_at, property:properties(*, property_images(image_url, alt_text, sort_order))")
+        .select("viewed_at, property:properties(*, property_images(image_url, alt_text, sort_order, storage_path))")
         .order("viewed_at", { ascending: false })
         .limit(50),
       context.supabase
@@ -82,7 +82,7 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }),
       context.supabase
         .from("properties")
-        .select("*, property_images(image_url, alt_text, sort_order)")
+        .select("*, property_images(image_url, alt_text, sort_order, storage_path)")
         .eq("is_published", true)
         .eq("is_demo", false)
         .order("created_at", { ascending: false })
@@ -109,12 +109,18 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
     const recentRows = (recentResult.data ?? []) as unknown as { property: Property | null }[];
     const enquiryRows = (enquiriesResult.data ?? []) as unknown as StudentEnquiry[];
 
+    const { withPropertyPhotos } = await import("./property-photos.server");
+    const [savedPhotos, recentPhotos, recommendedPhotos] = await Promise.all([
+      withPropertyPhotos(context.supabase, savedRows.flatMap(row => row.property ? [row.property] : [])),
+      withPropertyPhotos(context.supabase, recentRows.flatMap(row => row.property ? [row.property] : [])),
+      withPropertyPhotos(context.supabase, recommendedResult.data ?? []),
+    ]);
     return {
       profile: profileResult.data,
-      savedProperties: savedRows.flatMap((row) => (row.property ? [row.property] : [])),
-      recentlyViewed: recentRows.flatMap((row) => (row.property ? [row.property] : [])),
+      savedProperties: savedPhotos,
+      recentlyViewed: recentPhotos,
       enquiries: enquiryRows,
-      recommended: recommendedResult.data ?? [],
+      recommended: recommendedPhotos,
       notifications: notificationsResult.data ?? [],
     };
   });

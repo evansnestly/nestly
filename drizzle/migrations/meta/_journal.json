@@ -15,6 +15,20 @@
       "when": 1798067010589,
       "tag": "0001_add_real_student_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798198508579,
+      "tag": "0002_landlord_admin_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798198539684,
+      "tag": "0003_private_property_photo_access",
+      "breakpoints": true
     }
   ]
 }

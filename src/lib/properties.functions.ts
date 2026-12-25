@@ -27,7 +27,7 @@ export const listProperties = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Property[]> => {
     let query = supabase
       .from("properties")
-      .select("*, property_images(image_url, alt_text, sort_order)")
+      .select("*, property_images(image_url, alt_text, sort_order, storage_path)")
       .eq("is_published", true)
       .eq("is_demo", false);
 
@@ -53,7 +53,8 @@ export const listProperties = createServerFn({ method: "GET" })
     query = query.order("id", { ascending: true }).limit(data.limit ?? 24);
     const { data: properties, error } = await query;
     if (error) throw new Error("Properties could not be loaded.");
-    return properties ?? [];
+    const { withPropertyPhotos } = await import("./property-photos.server");
+    return withPropertyPhotos(supabase, properties ?? []);
   });
 
 export const getPropertyBySlug = createServerFn({ method: "GET" })
@@ -61,11 +62,13 @@ export const getPropertyBySlug = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Property | null> => {
     const { data: property, error } = await supabase
       .from("properties")
-      .select("*, property_images(image_url, alt_text, sort_order)")
+      .select("*, property_images(image_url, alt_text, sort_order, storage_path)")
       .eq("slug", data.slug)
       .eq("is_published", true)
       .eq("is_demo", false)
       .maybeSingle();
     if (error) throw new Error("This property could not be loaded.");
-    return property;
+    if (!property) return null;
+    const { withPropertyPhotos } = await import("./property-photos.server");
+    return (await withPropertyPhotos(supabase, [property]))[0] ?? null;
   });

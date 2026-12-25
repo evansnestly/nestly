@@ -124,6 +124,33 @@ export type Database = {
           },
         ]
       }
+      landlord_access_requests: {
+        Row: {
+          created_at: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "landlord_access_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_reports: {
         Row: {
           created_at: string
@@ -206,6 +233,22 @@ export type Database = {
           },
         ]
       }
+      plots: {
+        Row: {
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+        }
+        Update: {
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -247,14 +290,18 @@ export type Database = {
           bedrooms: number
           city: string
           created_at: string
+          deposit_kes: number
           description: string
           distance_km: number | null
           id: string
           is_demo: boolean
           is_published: boolean
           landlord_display_name: string
+          moderation_status: string
           monthly_rent_kes: number
           neighborhood: string
+          owner_id: string | null
+          plot_id: string | null
           slug: string
           title: string
           university: string | null
@@ -270,14 +317,18 @@ export type Database = {
           bedrooms?: number
           city: string
           created_at?: string
+          deposit_kes?: number
           description: string
           distance_km?: number | null
           id?: string
           is_demo?: boolean
           is_published?: boolean
           landlord_display_name?: string
+          moderation_status?: string
           monthly_rent_kes: number
           neighborhood: string
+          owner_id?: string | null
+          plot_id?: string | null
           slug: string
           title: string
           university?: string | null
@@ -292,20 +343,39 @@ export type Database = {
           bedrooms?: number
           city?: string
           created_at?: string
+          deposit_kes?: number
           description?: string
           distance_km?: number | null
           id?: string
           is_demo?: boolean
           is_published?: boolean
           landlord_display_name?: string
+          moderation_status?: string
           monthly_rent_kes?: number
           neighborhood?: string
+          owner_id?: string | null
+          plot_id?: string | null
           slug?: string
           title?: string
           university?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "properties_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_plot_id_fkey"
+            columns: ["plot_id"]
+            isOneToOne: false
+            referencedRelation: "plots"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       property_images: {
         Row: {
@@ -315,6 +385,7 @@ export type Database = {
           image_url: string
           property_id: string
           sort_order: number
+          storage_path: string | null
         }
         ComputedFields: never
         Insert: {
@@ -324,6 +395,7 @@ export type Database = {
           image_url: string
           property_id: string
           sort_order?: number
+          storage_path?: string | null
         }
         Update: {
           alt_text?: string
@@ -332,6 +404,7 @@ export type Database = {
           image_url?: string
           property_id?: string
           sort_order?: number
+          storage_path?: string | null
         }
         Relationships: [
           {
@@ -411,15 +484,47 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      enquiry_contact: {
+        Args: { _enquiry_id: string }
+        Returns: {
+          email: string
+          phone: string
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "landlord" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -546,6 +651,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["landlord", "admin"],
+    },
   },
 } as const
