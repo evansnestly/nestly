@@ -46,6 +46,7 @@ function LoginPage() {
     event.preventDefault();
     setError("");
     setPending(true);
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     const credentials = identifier.includes("@")
       ? { email: identifier.trim(), password }
       : { phone: normalizePhone(identifier), password };
@@ -59,12 +60,28 @@ function LoginPage() {
     try {
       roles = await getMyRoles();
     } catch (roleError) {
-      setError(
-        roleError instanceof Error
-          ? `${roleError.message} You are signed in; reload to retry.`
-          : "Your account type could not be verified. You are signed in; reload to retry.",
-      );
-      return;
+      const refresh = await supabase.auth
+        .refreshSession()
+        .catch(() => ({ data: { session: null }, error: null }));
+      if (refresh.data.session) {
+        try {
+          roles = await getMyRoles();
+        } catch {
+          await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+          setError("Your saved session could not be validated. Please sign in again.");
+          return;
+        }
+      } else {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        setError(
+          roleError instanceof Error &&
+            (roleError.message.includes("Invalid token") ||
+              roleError.message.includes("Unauthorized"))
+            ? "Your saved session was invalid. Please sign in again."
+            : "Your account type could not be verified. Please sign in again.",
+        );
+        return;
+      }
     }
 
     const accountType = data.user?.user_metadata.account_type;

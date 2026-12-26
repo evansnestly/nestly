@@ -29,7 +29,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       const { data: validated, error } = await supabase.auth.getUser();
       if (!active) return;
-      setUser(error ? null : validated.user);
+      if (error) {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        setSession(null);
+        setUser(null);
+      } else {
+        setUser(validated.user);
+      }
       setLoading(false);
     });
 
@@ -47,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     setSession(null);
     setUser(null);
   };
