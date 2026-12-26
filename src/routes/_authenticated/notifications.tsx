@@ -36,7 +36,7 @@ function NotificationsPage() {
   );
 }
 
-function NotificationsContent() {
+export function NotificationsContent() {
   const { data, isLoading, error } = useStudentDashboard();
   const queryClient = useQueryClient();
   const markRead = useServerFn(markNotificationRead);

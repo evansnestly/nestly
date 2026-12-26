@@ -38,7 +38,7 @@ function EnquiriesPage() {
   );
 }
 
-function EnquiriesContent() {
+export function EnquiriesContent() {
   const { data, isLoading, error } = useStudentDashboard();
   if (isLoading) return <DashboardLoading />;
   if (error || !data) return <DashboardError />;

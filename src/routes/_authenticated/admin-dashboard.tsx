@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { getMyRoles } from "@/lib/management.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { dashboardForAccount } from "@/lib/management-rules";
 import { ManagementDashboard } from "@/components/management/management-dashboard";
 export const Route = createFileRoute("/_authenticated/admin-dashboard")({
   validateSearch: z.object({
@@ -10,7 +12,13 @@ export const Route = createFileRoute("/_authenticated/admin-dashboard")({
   }),
   beforeLoad: async () => {
     const roles = await getMyRoles();
-    if (!roles.includes("admin")) throw redirect({ to: "/dashboard" });
+    if (!roles.includes("admin")) {
+      const { data } = await supabase.auth.getUser();
+      const destination = dashboardForAccount(roles, data.user?.user_metadata.account_type);
+      if (destination === "/landlord/dashboard")
+        throw redirect({ to: destination, search: { accessDenied: true } });
+      throw redirect({ to: "/dashboard", search: { accessDenied: true } });
+    }
   },
   head: () => ({
     meta: [

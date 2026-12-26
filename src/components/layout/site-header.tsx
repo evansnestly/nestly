@@ -22,14 +22,18 @@ const links = [
   { to: "/", label: "Home" },
   { to: "/accommodation", label: "Explore" },
   { to: "/inquiry", label: "Send Inquiry" },
+  { to: "/list-a-house", label: "For Landlords" },
   { to: "/account", label: "Account" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/terms", label: "Terms" },
 ] as const;
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const { loading, user, signOut } = useAuth();
   const queryClient = useQueryClient();
+  const hasLandlordAccount = user?.user_metadata.account_type === "landlord";
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -57,7 +61,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10">
         <NestlyLogo />
         <nav
-          className="hidden items-center rounded-full bg-primary p-1.5 text-primary-foreground shadow-xl shadow-primary/15 xl:flex"
+          className="mr-auto ml-4 hidden items-center rounded-full bg-primary p-1.5 text-primary-foreground shadow-xl shadow-primary/15 xl:flex"
           aria-label="Main navigation"
         >
           {links.map((link) => (
@@ -73,7 +77,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         {!loading && user && (
           <div className="hidden items-center gap-3 xl:flex">
             <Link
-              to="/dashboard"
+              to={hasLandlordAccount ? "/landlord/dashboard" : "/dashboard"}
               className="text-sm font-bold text-foreground transition-colors hover:text-primary"
             >
               Dashboard
@@ -104,7 +108,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <SheetTitle>
                 <NestlyLogo />
               </SheetTitle>
-              <SheetDescription>Find a home that fits student life.</SheetDescription>
+              <SheetDescription>Find a home that fits your life.</SheetDescription>
             </SheetHeader>
             <nav className="mt-6 grid gap-2" aria-label="Mobile navigation">
               {links.map((link) => (
@@ -121,7 +125,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <>
                   <SheetClose asChild>
                     <Link
-                      to="/dashboard"
+                      to={hasLandlordAccount ? "/landlord/dashboard" : "/dashboard"}
                       className="rounded-2xl px-4 py-3 text-lg font-bold text-primary hover:bg-secondary"
                     >
                       Dashboard

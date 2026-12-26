@@ -79,16 +79,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "NESTLY — Find your next student home" },
+      { title: "NESTLY — Find your next rental home" },
       {
         name: "description",
-        content: "Discover student housing and university rentals across Kenya with NESTLY.",
+        content: "Discover rental housing and university rentals across Kenya with NESTLY.",
       },
       { name: "author", content: "NESTLY" },
-      { property: "og:title", content: "NESTLY — Find your next student home" },
+      { property: "og:title", content: "NESTLY — Find your next rental home" },
       {
         property: "og:description",
-        content: "Discover student housing and university rentals across Kenya with NESTLY.",
+        content: "Discover rental housing and university rentals across Kenya with NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

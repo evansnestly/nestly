@@ -10,6 +10,7 @@ import * as actions from "@/lib/management.functions";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { DashboardSection } from "@/components/dashboard/dashboard-shell";
+import { useSectionNavigation } from "@/hooks/use-section-navigation";
 import { PropertyArt } from "@/components/properties/property-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,14 @@ import {
 import { formatKes } from "@/lib/format";
 
 type Mode = "admin" | "landlord";
-type State = { tab?: string | undefined; page?: number | undefined; status?: string | undefined };
+type State = {
+  tab?: string | undefined;
+  page?: number | undefined;
+  propertiesPage?: number | undefined;
+  enquiriesPage?: number | undefined;
+  usersPage?: number | undefined;
+  status?: string | undefined;
+};
 export function ManagementDashboard({
   mode,
   state,
@@ -38,14 +46,19 @@ export function ManagementDashboard({
   const { user } = useAuth();
   const fetchData = useServerFn(actions.getManagementData);
   const client = useQueryClient();
-  const page = Math.max(0, Math.floor(state.page ?? 0));
-  const tab = state.tab ?? "overview";
+  const legacyPage = Math.max(0, Math.floor(state.page ?? 0));
+  const propertiesPage = Math.max(0, Math.floor(state.propertiesPage ?? legacyPage));
+  const enquiriesPage = Math.max(0, Math.floor(state.enquiriesPage ?? legacyPage));
+  const usersPage = Math.max(0, Math.floor(state.usersPage ?? legacyPage));
   const status = ["pending", "approved", "rejected", "inactive"].includes(state.status ?? "")
     ? state.status
     : undefined;
   const query = useQuery({
-    queryKey: ["management", user?.id, mode, page, status],
-    queryFn: () => fetchData({ data: { mode, page, ...(status ? { status } : {}) } }),
+    queryKey: ["management", user?.id, mode, propertiesPage, enquiriesPage, status],
+    queryFn: () =>
+      fetchData({
+        data: { mode, propertiesPage, enquiriesPage, ...(status ? { status } : {}) },
+      }),
     enabled: !!user,
     retry: false,
   });
@@ -85,6 +98,10 @@ export function ManagementDashboard({
     mode === "admin"
       ? ["overview", "properties", "enquiries", "users", "plots"]
       : ["overview", "properties", "add-property", "enquiries"];
+  const { activeSection, scrollToSection } = useSectionNavigation(
+    tabs,
+    "management-dashboard-sections",
+  );
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -106,7 +123,7 @@ export function ManagementDashboard({
           </Button>
           {mode === "admin" && (
             <Button asChild variant="outline" className="rounded-full">
-              <Link to="/landlord-dashboard">Landlord dashboard</Link>
+              <Link to="/landlord/dashboard">Landlord dashboard</Link>
             </Button>
           )}
           <Button asChild variant="ghost" className="rounded-full">
@@ -115,23 +132,25 @@ export function ManagementDashboard({
         </div>
         <nav
           aria-label={`${mode === "admin" ? "Admin" : "Landlord"} dashboard sections`}
-          className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-3"
+          className="sticky top-0 z-30 -mx-5 mt-8 flex gap-2 overflow-x-auto border-b border-border bg-background/95 px-5 pb-3 pt-3 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"
         >
           {tabs.map((t) => (
             <Button
               key={t}
-              variant={tab === t ? "default" : "ghost"}
+              type="button"
+              aria-current={activeSection === t ? "location" : undefined}
+              variant={activeSection === t ? "default" : "ghost"}
               className="shrink-0 rounded-full capitalize"
               onClick={() => {
-                setEditing(null);
-                onState({ ...state, tab: t, page: 0 });
+                if (t !== "properties") setEditing(null);
+                scrollToSection(t);
               }}
             >
               {t.replaceAll("-", " ")}
             </Button>
           ))}
         </nav>
-        <div className="py-8">
+        <div id="management-dashboard-sections" className="grid gap-8 py-8">
           {query.isPending ? (
             <p role="status">Loading dashboard…</p>
           ) : query.error ? (
@@ -144,194 +163,222 @@ export function ManagementDashboard({
           ) : (
             query.data && (
               <>
-                {tab === "overview" && (
-                  <>
-                    <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      {Object.entries(query.data.stats).map(([name, value]) => (
-                        <div key={name} className="rounded-3xl border border-border bg-card p-6">
-                          <p className="capitalize text-muted-foreground">{name}</p>
-                          <p className="mt-3 text-3xl font-extrabold">{value}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <DashboardSection title="Platform activity">
-                      <p className="text-muted-foreground">
-                        {query.data.enquiryTotal} enquiries. Listing totals above come from current
-                        records.
-                      </p>
-                      <Button
-                        className="mt-5 rounded-full"
-                        onClick={() => onState({ ...state, tab: "properties", page: 0 })}
-                      >
-                        Manage properties
-                      </Button>
-                    </DashboardSection>
-                  </>
-                )}
-                {(tab === "add-property" || editing) && (
-                  <PropertyEditor
-                    key={editing?.id ?? "new"}
-                    property={editing}
-                    plots={query.data.plots}
-                    onSaved={async () => {
-                      setEditing(null);
-                      await refresh();
-                      onState({ ...state, tab: "properties" });
-                    }}
-                  />
-                )}
-                {tab === "properties" && !editing && (
-                  <>
-                    <div className="mb-6 max-w-xs">
-                      <Choice
-                        label="Listing status"
-                        value={status ?? "all"}
-                        options={["all", "pending", "approved", "rejected", "inactive"]}
-                        onChange={(value) =>
-                          onState({
-                            ...state,
-                            status: value === "all" ? undefined : value,
-                            page: 0,
-                          })
-                        }
+                <section id="overview" className="scroll-mt-24">
+                  <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {Object.entries(query.data.stats).map(([name, value]) => (
+                      <div key={name} className="rounded-3xl border border-border bg-card p-6">
+                        <p className="capitalize text-muted-foreground">{name}</p>
+                        <p className="mt-3 text-3xl font-extrabold">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <DashboardSection title="Platform activity">
+                    <p className="text-muted-foreground">
+                      {query.data.enquiryTotal} enquiries. Listing totals above come from current
+                      records.
+                    </p>
+                    <Button
+                      className="mt-5 rounded-full"
+                      onClick={() => scrollToSection("properties")}
+                    >
+                      Manage properties
+                    </Button>
+                  </DashboardSection>
+                </section>
+                <section id="properties" className="scroll-mt-24">
+                  <DashboardSection title="Properties">
+                    {editing ? (
+                      <PropertyEditor
+                        key={editing.id}
+                        property={editing}
+                        plots={query.data.plots}
+                        onSaved={async () => {
+                          setEditing(null);
+                          await refresh();
+                          scrollToSection("properties");
+                        }}
                       />
-                    </div>
-                    {!query.data.properties.length ? (
-                      <Empty text="No properties submitted yet." />
                     ) : (
-                      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        {query.data.properties.map((p) => (
-                          <article
-                            key={p.id}
-                            className="overflow-hidden rounded-3xl border border-border bg-card"
-                          >
-                            <PropertyArt property={p} />
-                            <div className="p-5">
-                              <p className="text-xs font-bold uppercase text-primary">
-                                {p.moderation_status} · {p.availability}
-                              </p>
-                              <h2 className="mt-2 text-xl font-extrabold">{p.title}</h2>
-                              <p className="mt-2 text-sm text-muted-foreground">
-                                {p.neighborhood}, {p.city}
-                              </p>
-                              <p className="mt-3 font-bold">
-                                {formatKes(p.monthly_rent_kes)} / month
-                              </p>
-                              <p className="mt-2 text-sm text-muted-foreground">
-                                Deposit: {formatKes(p.deposit_kes)}
-                              </p>
-                              <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
-                                {p.description}
+                      <>
+                        <div className="mb-6 max-w-xs">
+                          <Choice
+                            label="Listing status"
+                            value={status ?? "all"}
+                            options={["all", "pending", "approved", "rejected", "inactive"]}
+                            onChange={(value) =>
+                              onState({
+                                ...state,
+                                status: value === "all" ? undefined : value,
+                                page: undefined,
+                                propertiesPage: 0,
+                              })
+                            }
+                          />
+                        </div>
+                        {!query.data.properties.length ? (
+                          <Empty text="No properties submitted yet." />
+                        ) : (
+                          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {query.data.properties.map((p) => (
+                              <article
+                                key={p.id}
+                                className="overflow-hidden rounded-3xl border border-border bg-card"
+                              >
+                                <PropertyArt property={p} />
+                                <div className="p-5">
+                                  <p className="text-xs font-bold uppercase text-primary">
+                                    {p.moderation_status} · {p.availability}
+                                  </p>
+                                  <h2 className="mt-2 text-xl font-extrabold">{p.title}</h2>
+                                  <p className="mt-2 text-sm text-muted-foreground">
+                                    {p.neighborhood}, {p.city}
+                                  </p>
+                                  <p className="mt-3 font-bold">
+                                    {formatKes(p.monthly_rent_kes)} / month
+                                  </p>
+                                  <p className="mt-2 text-sm text-muted-foreground">
+                                    Deposit: {formatKes(p.deposit_kes)}
+                                  </p>
+                                  <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                                    {p.description}
+                                  </p>
+                                  <p className="mt-3 text-sm">
+                                    Amenities: {p.amenities.join(", ") || "None listed"}
+                                  </p>
+                                  <p className="mt-2 text-sm">
+                                    Plot:{" "}
+                                    {query.data.plots.find((plot) => plot.id === p.plot_id)?.name ??
+                                      "Not assigned"}
+                                  </p>
+                                  <div className="mt-5 flex flex-wrap gap-2">
+                                    <Button variant="outline" onClick={() => setEditing(p)}>
+                                      Edit property
+                                    </Button>
+                                    <Button
+                                      disabled={mutation.isPending}
+                                      variant="destructive"
+                                      onClick={() => {
+                                        if (
+                                          window.confirm(
+                                            "Delete this listing and its photographs? This also removes linked enquiries and saved references.",
+                                          )
+                                        )
+                                          mutation.mutate({ kind: "delete", id: p.id });
+                                      }}
+                                    >
+                                      Delete listing
+                                    </Button>
+                                    {mode === "admin" &&
+                                      ["approved", "rejected", "inactive"].map((s) => (
+                                        <Button
+                                          key={s}
+                                          disabled={mutation.isPending}
+                                          variant="outline"
+                                          onClick={() =>
+                                            mutation.mutate({
+                                              kind: "moderate",
+                                              id: p.id,
+                                              status: s,
+                                            })
+                                          }
+                                        >
+                                          {s === "approved"
+                                            ? "Approve"
+                                            : s === "rejected"
+                                              ? "Reject"
+                                              : "Deactivate"}
+                                        </Button>
+                                      ))}
+                                  </div>
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        )}
+                        <Pagination
+                          page={propertiesPage}
+                          total={query.data.total}
+                          onPage={(p) => onState({ ...state, page: undefined, propertiesPage: p })}
+                        />
+                      </>
+                    )}
+                  </DashboardSection>
+                </section>
+                {mode === "landlord" && (
+                  <section id="add-property" className="scroll-mt-24">
+                    <PropertyEditor
+                      key="new-property"
+                      property={null}
+                      plots={query.data.plots}
+                      onSaved={async () => {
+                        await refresh();
+                        scrollToSection("properties");
+                      }}
+                    />
+                  </section>
+                )}
+                <section id="enquiries" className="scroll-mt-24">
+                  <DashboardSection title="Enquiries">
+                    <>
+                      {!query.data.enquiries.length ? (
+                        <Empty text="No enquiries yet." />
+                      ) : (
+                        <div className="grid gap-4">
+                          {query.data.enquiries.map((e) => (
+                            <DashboardSection
+                              key={e.id}
+                              title={e.property?.title ?? "Property enquiry"}
+                            >
+                              <p className="whitespace-pre-line text-sm leading-7">{e.message}</p>
+                              <p className="mt-3 text-sm text-muted-foreground">
+                                {new Date(e.created_at).toLocaleDateString("en-KE")} · {e.status}
                               </p>
                               <p className="mt-3 text-sm">
-                                Amenities: {p.amenities.join(", ") || "None listed"}
+                                Email: {e.contact.email ?? "Not shared"} · Phone:{" "}
+                                {e.contact.phone ?? "Not shared"}
                               </p>
-                              <p className="mt-2 text-sm">
-                                Plot:{" "}
-                                {query.data.plots.find((plot) => plot.id === p.plot_id)?.name ??
-                                  "Not assigned"}
-                              </p>
-                              <div className="mt-5 flex flex-wrap gap-2">
-                                <Button variant="outline" onClick={() => setEditing(p)}>
-                                  Edit property
-                                </Button>
-                                <Button
-                                  disabled={mutation.isPending}
-                                  variant="destructive"
-                                  onClick={() => {
-                                    if (
-                                      window.confirm(
-                                        "Delete this listing and its photographs? This also removes linked enquiries and saved references.",
-                                      )
-                                    )
-                                      mutation.mutate({ kind: "delete", id: p.id });
-                                  }}
-                                >
-                                  Delete listing
-                                </Button>
-                                {mode === "admin" &&
-                                  ["approved", "rejected", "inactive"].map((s) => (
-                                    <Button
-                                      key={s}
-                                      disabled={mutation.isPending}
-                                      variant="outline"
-                                      onClick={() =>
-                                        mutation.mutate({ kind: "moderate", id: p.id, status: s })
-                                      }
-                                    >
-                                      {s === "approved"
-                                        ? "Approve"
-                                        : s === "rejected"
-                                          ? "Reject"
-                                          : "Deactivate"}
-                                    </Button>
-                                  ))}
+                              <div className="mt-4 flex flex-wrap gap-2">
+                                {["reviewing", "responded", "closed"].map((s) => (
+                                  <Button
+                                    key={s}
+                                    variant="outline"
+                                    disabled={mutation.isPending}
+                                    onClick={() =>
+                                      mutation.mutate({ kind: "enquiry", id: e.id, status: s })
+                                    }
+                                  >
+                                    {s === "reviewing"
+                                      ? "Review"
+                                      : s === "responded"
+                                        ? "Mark responded"
+                                        : "Close enquiry"}
+                                  </Button>
+                                ))}
                               </div>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-                    <Pagination
-                      page={page}
-                      total={query.data.total}
-                      onPage={(p) => onState({ ...state, page: p })}
+                            </DashboardSection>
+                          ))}
+                        </div>
+                      )}
+                      <Pagination
+                        page={enquiriesPage}
+                        total={query.data.enquiryTotal}
+                        onPage={(p) => onState({ ...state, page: undefined, enquiriesPage: p })}
+                      />
+                    </>
+                  </DashboardSection>
+                </section>
+                {mode === "admin" && (
+                  <section id="users" className="scroll-mt-24">
+                    <AdminUsers
+                      page={usersPage}
+                      onPage={(p) => onState({ ...state, usersPage: p })}
                     />
-                  </>
+                  </section>
                 )}
-                {tab === "enquiries" && (
-                  <>
-                    {!query.data.enquiries.length ? (
-                      <Empty text="No enquiries yet." />
-                    ) : (
-                      <div className="grid gap-4">
-                        {query.data.enquiries.map((e) => (
-                          <DashboardSection
-                            key={e.id}
-                            title={e.property?.title ?? "Property enquiry"}
-                          >
-                            <p className="whitespace-pre-line text-sm leading-7">{e.message}</p>
-                            <p className="mt-3 text-sm text-muted-foreground">
-                              {new Date(e.created_at).toLocaleDateString("en-KE")} · {e.status}
-                            </p>
-                            <p className="mt-3 text-sm">
-                              Email: {e.contact.email ?? "Not shared"} · Phone:{" "}
-                              {e.contact.phone ?? "Not shared"}
-                            </p>
-                            <div className="mt-4 flex flex-wrap gap-2">
-                              {["reviewing", "responded", "closed"].map((s) => (
-                                <Button
-                                  key={s}
-                                  variant="outline"
-                                  disabled={mutation.isPending}
-                                  onClick={() =>
-                                    mutation.mutate({ kind: "enquiry", id: e.id, status: s })
-                                  }
-                                >
-                                  {s === "reviewing"
-                                    ? "Review"
-                                    : s === "responded"
-                                      ? "Mark responded"
-                                      : "Close enquiry"}
-                                </Button>
-                              ))}
-                            </div>
-                          </DashboardSection>
-                        ))}
-                      </div>
-                    )}
-                    <Pagination
-                      page={page}
-                      total={query.data.enquiryTotal}
-                      onPage={(p) => onState({ ...state, page: p })}
-                    />
-                  </>
-                )}
-                {mode === "admin" && tab === "users" && (
-                  <AdminUsers page={page} onPage={(p) => onState({ ...state, page: p })} />
-                )}
-                {mode === "admin" && tab === "plots" && (
-                  <Plots plots={query.data.plots} onSaved={refresh} />
+                {mode === "admin" && (
+                  <section id="plots" className="scroll-mt-24">
+                    <Plots plots={query.data.plots} onSaved={refresh} />
+                  </section>
                 )}
               </>
             )

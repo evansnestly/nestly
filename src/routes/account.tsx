@@ -54,7 +54,7 @@ function AccountPage() {
           </InfoCard>
           <InfoCard title="New to NESTLY?">
             <UserRoundPlus className="mb-3 size-6 text-primary" />
-            <p>Create an account to start using NESTLY&apos;s student accommodation features.</p>
+            <p>Create an account to start using NESTLY&apos;s tenant accommodation features.</p>
             <Button asChild className="mt-5 rounded-full">
               <Link to="/register">
                 Create Account <ArrowRight />

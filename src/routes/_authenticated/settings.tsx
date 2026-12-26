@@ -25,12 +25,12 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { title: "Account settings — NESTLY" },
       {
         name: "description",
-        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY tenant profile, privacy, security and account deletion.",
       },
       { property: "og:title", content: "Account settings — NESTLY" },
       {
         property: "og:description",
-        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY tenant profile, privacy, security and account deletion.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,7 +50,7 @@ function SettingsPage() {
   );
 }
 
-function SettingsContent() {
+export function SettingsContent() {
   const { data, isLoading, error } = useStudentDashboard();
   if (isLoading) return <DashboardLoading />;
   if (error || !data) return <DashboardError />;
@@ -103,7 +103,7 @@ function ProfileSection({ profile }: { profile: Profile | null }) {
           />
         </div>
         <p className="text-xs leading-5 text-muted-foreground">
-          NESTLY never asks for your course, year of study, student ID or residential address.
+          NESTLY never asks for your course, year of study, school ID or residential address.
         </p>
         <Button
           type="submit"

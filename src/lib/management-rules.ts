@@ -20,3 +20,9 @@ export function canEnterManagement(roles: string[], mode: "admin" | "landlord") 
     ? roles.includes("admin")
     : roles.includes("landlord") || roles.includes("admin");
 }
+export function dashboardForAccount(roles: readonly string[], accountType?: unknown) {
+  if (roles.includes("admin")) return "/admin/dashboard" as const;
+  if (roles.includes("landlord") || accountType === "landlord")
+    return "/landlord/dashboard" as const;
+  return "/dashboard" as const;
+}

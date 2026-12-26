@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, Clock3 } from "lucide-react";
 import { InfoPage } from "@/components/layout/info-page";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/list-a-house")({
   head: () => ({
@@ -24,10 +25,11 @@ export const Route = createFileRoute("/list-a-house")({
 });
 
 function ListAHousePage() {
+  const { user } = useAuth();
   return (
     <InfoPage
       eyebrow="for property owners"
-      title="Manage properties and meet student tenants."
+      title="Manage properties and meet tenants."
       description="NESTLY landlords can submit listings, manage photographs and respond to tenant enquiries from their private dashboard."
     >
       <div className="rounded-3xl border border-border bg-card p-8 text-center sm:p-12">
@@ -44,9 +46,15 @@ function ListAHousePage() {
         </div>
         <div className="mt-8">
           <Button asChild className="rounded-full">
-            <Link to="/landlord-dashboard">
-              Open landlord dashboard <ArrowRight />
-            </Link>
+            {user ? (
+              <Link to="/landlord/dashboard">
+                Open landlord dashboard <ArrowRight />
+              </Link>
+            ) : (
+              <Link to="/register" search={{ accountType: "landlord" }}>
+                Create a landlord account <ArrowRight />
+              </Link>
+            )}
           </Button>
         </div>
       </div>

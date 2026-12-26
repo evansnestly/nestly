@@ -2,8 +2,10 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { z } from "zod";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { requestLandlordAccess } from "@/lib/management.functions";
 import { normalizePhone } from "@/lib/format";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,8 @@ const registerSchema = z
   .object({
     fullName: z.string().trim().min(2, "Enter your full name.").max(100),
     email: z.string().trim().email("Enter a valid email address."),
-    phone: z.string().trim().max(30).optional(),
+    phone: z.string().trim().min(7, "Enter a valid phone number.").max(30),
+    accountType: z.enum(["tenant", "landlord"]),
     password: z.string().min(8, "Use at least 8 characters."),
     confirmPassword: z.string(),
   })
@@ -24,12 +27,16 @@ const registerSchema = z
   });
 
 export const Route = createFileRoute("/register")({
+  validateSearch: z.object({ accountType: z.enum(["tenant", "landlord"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Create your student account — NESTLY" },
-      { name: "description", content: "Create a privacy-first NESTLY student account." },
-      { property: "og:title", content: "Create your student account — NESTLY" },
-      { property: "og:description", content: "Create a privacy-first NESTLY student account." },
+      { title: "Create your tenant or landlord account — NESTLY" },
+      { name: "description", content: "Create a privacy-first NESTLY tenant or landlord account." },
+      { property: "og:title", content: "Create your tenant or landlord account — NESTLY" },
+      {
+        property: "og:description",
+        content: "Create a privacy-first NESTLY tenant or landlord account.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -38,10 +45,14 @@ export const Route = createFileRoute("/register")({
 });
 
 function RegisterPage() {
+  const { accountType: preferredAccountType } = Route.useSearch();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [accountType, setAccountType] = useState<"tenant" | "landlord" | null>(
+    preferredAccountType ?? null,
+  );
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -54,7 +65,8 @@ function RegisterPage() {
     const parsed = registerSchema.safeParse({
       fullName,
       email,
-      phone: phone || undefined,
+      phone,
+      accountType: accountType ?? undefined,
       password,
       confirmPassword,
     });
@@ -69,7 +81,8 @@ function RegisterPage() {
       options: {
         data: {
           full_name: parsed.data.fullName,
-          phone: parsed.data.phone ? normalizePhone(parsed.data.phone) : null,
+          phone: normalizePhone(parsed.data.phone),
+          account_type: parsed.data.accountType,
         },
         emailRedirectTo: window.location.origin,
       },
@@ -80,7 +93,20 @@ function RegisterPage() {
       return;
     }
     if (data.session) {
-      void navigate({ to: "/dashboard" });
+      if (parsed.data.accountType === "landlord") {
+        try {
+          await requestLandlordAccess();
+        } catch (requestError) {
+          toast.error(
+            requestError instanceof Error
+              ? requestError.message
+              : "Your landlord access request could not be saved.",
+          );
+        }
+      }
+      void navigate({
+        to: parsed.data.accountType === "landlord" ? "/landlord/dashboard" : "/dashboard",
+      });
       return;
     }
     setSubmitted(true);
@@ -95,6 +121,8 @@ function RegisterPage() {
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             We sent a confirmation link to <strong className="text-foreground">{email}</strong>.
             Click it before signing in.
+            {accountType === "landlord" &&
+              " Your landlord account choice is saved; sign in after confirming to submit your access request for review."}
           </p>
           <Button asChild variant="outline" className="mt-6 rounded-full">
             <Link to="/login">
@@ -108,9 +136,42 @@ function RegisterPage() {
   return (
     <AuthLayout
       title="Create your account"
-      description="Save homes, send private enquiries and keep your search in one place. No university details needed."
+      description="Choose how you’ll use NESTLY. Your account choice is saved with your account."
     >
       <form onSubmit={submit} className="grid gap-4">
+        <fieldset className="grid gap-3">
+          <legend className="text-sm font-bold">
+            Are you creating an account as a Tenant or as a Landlord?
+          </legend>
+          <div className="grid grid-cols-2 gap-3">
+            {(["tenant", "landlord"] as const).map((type) => (
+              <label
+                key={type}
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 text-sm font-bold capitalize transition-colors ${
+                  accountType === type
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border bg-surface text-muted-foreground"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="account-type"
+                  value={type}
+                  checked={accountType === type}
+                  onChange={() => setAccountType(type)}
+                  className="accent-primary"
+                />
+                {type}
+              </label>
+            ))}
+          </div>
+          {accountType === "landlord" && (
+            <p className="text-xs leading-5 text-muted-foreground">
+              Landlord access is reviewed by NESTLY. Your request will be saved for approval after
+              you confirm your email and sign in.
+            </p>
+          )}
+        </fieldset>
         <div>
           <Label htmlFor="full-name">Full name</Label>
           <Input
@@ -137,11 +198,10 @@ function RegisterPage() {
           />
         </div>
         <div>
-          <Label htmlFor="register-phone">
-            Phone number <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
+          <Label htmlFor="register-phone">Phone number</Label>
           <Input
             id="register-phone"
+            required
             type="tel"
             autoComplete="tel"
             value={phone}
@@ -149,7 +209,9 @@ function RegisterPage() {
             className="mt-2 h-12 rounded-2xl bg-surface"
             placeholder="+254 7..."
           />
-          <p className="mt-2 text-xs text-muted-foreground">You can add and verify this later.</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Add a number you can use for account verification.
+          </p>
         </div>
         <div>
           <Label htmlFor="register-password">Password</Label>
@@ -184,7 +246,7 @@ function RegisterPage() {
             {error}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="mt-2 h-12 rounded-full">
+        <Button type="submit" disabled={pending || !accountType} className="mt-2 h-12 rounded-full">
           {pending ? "Creating account..." : "Create account"}
           <ArrowRight />
         </Button>

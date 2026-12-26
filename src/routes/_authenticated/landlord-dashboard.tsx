@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authenticated/landlord-dashboard")({
   beforeLoad: async () => {
     const roles = await getMyRoles();
     if (!roles.includes("admin") && !roles.includes("landlord"))
-      throw redirect({ to: "/dashboard" });
+      throw redirect({ to: "/dashboard", search: { accessDenied: true } });
   },
   head: () => ({
     meta: [

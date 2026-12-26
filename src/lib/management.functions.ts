@@ -20,23 +20,43 @@ export const requestLandlordAccess = createServerFn({ method: "POST" })
     if (error && error.code !== "23505") throw new Error("Your access request could not be saved.");
     return { ok: true };
   });
+export const getMyLandlordRequest = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("landlord_access_requests")
+      .select("status")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (error) throw new Error("Your landlord access request could not be loaded.");
+    return data?.status ?? null;
+  });
 export const getManagementData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ mode: modeSchema, page: z.number().int().min(0), status: z.string().optional() })
+      .object({
+        mode: modeSchema,
+        page: z.number().int().min(0).optional(),
+        propertiesPage: z.number().int().min(0).optional(),
+        enquiriesPage: z.number().int().min(0).optional(),
+        status: z.string().optional(),
+      })
       .parse(d),
   )
   .handler(async ({ context, data }) => {
     const { requireManagement } = await import("./management.server");
     await requireManagement(context.supabase, context.userId, data.mode);
-    const start = data.page * 20;
+    const propertiesPage = data.propertiesPage ?? data.page ?? 0;
+    const enquiriesPage = data.enquiriesPage ?? data.page ?? 0;
+    const propertyStart = propertiesPage * 20;
+    const enquiryStart = enquiriesPage * 20;
     let properties = context.supabase
       .from("properties")
       .select("*, property_images(*)", { count: "exact" })
       .order("created_at", { ascending: false })
       .order("id")
-      .range(start, start + 19);
+      .range(propertyStart, propertyStart + 19);
     if (data.mode === "landlord") properties = properties.eq("owner_id", context.userId);
     if (data.status) properties = properties.eq("moderation_status", data.status);
     const [homes, enquiries, plots, pending, approved, rejected, inactive] = await Promise.all([
@@ -46,7 +66,7 @@ export const getManagementData = createServerFn({ method: "GET" })
         .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
         .order("created_at", { ascending: false })
         .order("id")
-        .range(start, start + 19),
+        .range(enquiryStart, enquiryStart + 19),
       context.supabase.from("plots").select("*").order("name").limit(100),
       ...["pending", "approved", "rejected", "inactive"].map((status) => {
         let query = context.supabase
@@ -209,15 +229,13 @@ export const attachPropertyPhoto = createServerFn({ method: "POST" })
       .eq("property_id", data.propertyId);
     if (photoCount.error || (photoCount.count ?? 0) >= 12)
       throw new Error("A property can have up to 12 photographs.");
-    const { error } = await context.supabase
-      .from("property_images")
-      .insert({
-        property_id: data.propertyId,
-        image_url: "",
-        storage_path: data.path,
-        alt_text: data.alt,
-        sort_order: photoCount.count ?? 0,
-      });
+    const { error } = await context.supabase.from("property_images").insert({
+      property_id: data.propertyId,
+      image_url: "",
+      storage_path: data.path,
+      alt_text: data.alt,
+      sort_order: photoCount.count ?? 0,
+    });
     if (error) throw new Error("Your photograph could not be attached to this property.");
     return { ok: true };
   });

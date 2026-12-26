@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccommodationRouteImport } from './routes/accommodation'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ForgotEmailRouteImport } from './routes/forgot-email'
@@ -33,6 +34,8 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedRecentlyViewedRouteImport } from './routes/_authenticated/recently-viewed'
 import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as LandlordDashboardRouteImport } from './routes/landlord.dashboard'
 import { Route as PropertiesSlugRouteImport } from './routes/properties.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -57,6 +60,11 @@ const AccommodationRoute = AccommodationRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrowseRoute = BrowseRouteImport.update({
@@ -158,6 +166,16 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const LandlordDashboardRoute = LandlordDashboardRouteImport.update({
+  id: '/landlord/dashboard',
+  path: '/landlord/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
   id: '/properties/$slug',
   path: '/properties/$slug',
@@ -169,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/accommodation': typeof AccommodationRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
@@ -188,6 +207,8 @@ export interface FileRoutesByFullPath {
   '/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/landlord/dashboard': typeof LandlordDashboardRoute
   '/properties/$slug': typeof PropertiesSlugRoute
 }
 export interface FileRoutesByTo {
@@ -195,6 +216,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/accommodation': typeof AccommodationRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
@@ -214,6 +236,8 @@ export interface FileRoutesByTo {
   '/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/landlord/dashboard': typeof LandlordDashboardRoute
   '/properties/$slug': typeof PropertiesSlugRoute
 }
 export interface FileRoutesById {
@@ -223,6 +247,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/accommodation': typeof AccommodationRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/contact': typeof ContactRoute
   '/forgot-email': typeof ForgotEmailRoute
@@ -242,6 +267,8 @@ export interface FileRoutesById {
   '/_authenticated/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/_authenticated/saved': typeof AuthenticatedSavedRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
+  '/landlord/dashboard': typeof LandlordDashboardRoute
   '/properties/$slug': typeof PropertiesSlugRoute
 }
 export interface FileRouteTypes {
@@ -251,6 +278,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accommodation'
     | '/account'
+    | '/admin'
     | '/browse'
     | '/contact'
     | '/forgot-email'
@@ -270,6 +298,8 @@ export interface FileRouteTypes {
     | '/recently-viewed'
     | '/saved'
     | '/settings'
+    | '/admin/dashboard'
+    | '/landlord/dashboard'
     | '/properties/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -277,6 +307,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accommodation'
     | '/account'
+    | '/admin'
     | '/browse'
     | '/contact'
     | '/forgot-email'
@@ -296,6 +327,8 @@ export interface FileRouteTypes {
     | '/recently-viewed'
     | '/saved'
     | '/settings'
+    | '/admin/dashboard'
+    | '/landlord/dashboard'
     | '/properties/$slug'
   id:
     | '__root__'
@@ -304,6 +337,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accommodation'
     | '/account'
+    | '/admin'
     | '/browse'
     | '/contact'
     | '/forgot-email'
@@ -323,6 +357,8 @@ export interface FileRouteTypes {
     | '/_authenticated/recently-viewed'
     | '/_authenticated/saved'
     | '/_authenticated/settings'
+    | '/admin/dashboard'
+    | '/landlord/dashboard'
     | '/properties/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -332,6 +368,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccommodationRoute: typeof AccommodationRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BrowseRoute: typeof BrowseRoute
   ContactRoute: typeof ContactRoute
   ForgotEmailRoute: typeof ForgotEmailRoute
@@ -343,6 +380,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
+  LandlordDashboardRoute: typeof LandlordDashboardRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
 }
 
@@ -381,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/browse': {
@@ -516,6 +561,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/landlord/dashboard': {
+      id: '/landlord/dashboard'
+      path: '/landlord/dashboard'
+      fullPath: '/landlord/dashboard'
+      preLoaderRoute: typeof LandlordDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/properties/$slug': {
       id: '/properties/$slug'
       path: '/properties/$slug'
@@ -551,12 +610,23 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AdminRouteChildren {
+  AdminDashboardRoute: typeof AdminDashboardRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminDashboardRoute: AdminDashboardRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AccommodationRoute: AccommodationRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRouteWithChildren,
   BrowseRoute: BrowseRoute,
   ContactRoute: ContactRoute,
   ForgotEmailRoute: ForgotEmailRoute,
@@ -568,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
+  LandlordDashboardRoute: LandlordDashboardRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
 }
 export const routeTree = rootRouteImport

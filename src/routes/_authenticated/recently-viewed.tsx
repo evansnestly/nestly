@@ -37,7 +37,7 @@ function RecentlyViewedPage() {
   );
 }
 
-function RecentlyViewedContent() {
+export function RecentlyViewedContent() {
   const { data, isLoading, error } = useStudentDashboard();
   if (isLoading) return <DashboardLoading />;
   if (error || !data) return <DashboardError />;

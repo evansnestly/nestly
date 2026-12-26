@@ -33,15 +33,15 @@ export const Route = createFileRoute("/properties/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Student home"} — NESTLY` },
+      { title: `${loaderData?.title ?? "Rental home"} — NESTLY` },
       {
         name: "description",
-        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
+        content: loaderData?.description ?? "View rental accommodation details on NESTLY.",
       },
-      { property: "og:title", content: `${loaderData?.title ?? "Student home"} — NESTLY` },
+      { property: "og:title", content: `${loaderData?.title ?? "Rental home"} — NESTLY` },
       {
         property: "og:description",
-        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
+        content: loaderData?.description ?? "View rental accommodation details on NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -58,6 +58,8 @@ function PropertyDetailsPage() {
   const { savedIds, toggleProperty, pending } = useSavedProperties();
   const recordView = useServerFn(recordPropertyView);
   const queryClient = useQueryClient();
+  const mapQuery = [property.neighborhood, property.city, "Kenya"].filter(Boolean).join(", ");
+  const mapUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(mapQuery)}`;
   const viewMutation = useMutation({
     mutationFn: (propertyId: string) => recordView({ data: { propertyId } }),
     onSuccess: () => {
@@ -176,7 +178,7 @@ function PropertyDetailsPage() {
             </div>
           </div>
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-            <h2 className="text-2xl font-extrabold tracking-tight">Location & study</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight">Location</h2>
             <div className="mt-5 grid gap-4 text-sm">
               <div className="rounded-2xl bg-secondary p-4">
                 <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
@@ -192,10 +194,21 @@ function PropertyDetailsPage() {
                   {property.distance_km ? `${property.distance_km} km` : "Not provided"}
                 </p>
               </div>
-              <div className="rounded-2xl border border-dashed border-input p-4 text-sm leading-6 text-muted-foreground">
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-2xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10"
+              >
                 <MapPin className="mb-2 size-5 text-primary" />
-                Map integration will appear here when a map provider is configured.
-              </div>
+                <span className="block font-bold text-foreground">View on OpenStreetMap</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                  Explore {property.neighborhood}, {property.city} on the map.
+                </span>
+              </a>
+              <p className="text-xs leading-5 text-muted-foreground">
+                Map location uses the neighborhood and city provided for this listing.
+              </p>
             </div>
           </div>
         </section>

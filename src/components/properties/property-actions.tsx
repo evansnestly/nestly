@@ -59,7 +59,7 @@ export function EnquiryDialog({ property }: { property: Property }) {
         </DialogHeader>
         {!user ? (
           <div className="rounded-2xl bg-secondary p-5 text-sm leading-6 text-muted-foreground">
-            <p>Sign in or create a free student account to send an enquiry.</p>
+            <p>Sign in or create a free tenant account to send an enquiry.</p>
             <Button asChild className="mt-4 rounded-full">
               <Link to="/login">Sign in to continue</Link>
             </Button>
