@@ -19,15 +19,16 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ForgotEmailRouteImport } from './routes/forgot-email'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InquiryRouteImport } from './routes/inquiry'
-import { Route as LandlordDashboardRouteImport } from './routes/landlord-dashboard'
 import { Route as ListAHouseRouteImport } from './routes/list-a-house'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated/admin-dashboard'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedEnquiriesRouteImport } from './routes/_authenticated/enquiries'
+import { Route as AuthenticatedLandlordDashboardRouteImport } from './routes/_authenticated/landlord-dashboard'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedRecentlyViewedRouteImport } from './routes/_authenticated/recently-viewed'
 import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
@@ -83,11 +84,6 @@ const InquiryRoute = InquiryRouteImport.update({
   path: '/inquiry',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LandlordDashboardRoute = LandlordDashboardRouteImport.update({
-  id: '/landlord-dashboard',
-  path: '/landlord-dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ListAHouseRoute = ListAHouseRouteImport.update({
   id: '/list-a-house',
   path: '/list-a-house',
@@ -118,6 +114,12 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminDashboardRoute =
+  AuthenticatedAdminDashboardRouteImport.update({
+    id: '/admin-dashboard',
+    path: '/admin-dashboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -128,6 +130,12 @@ const AuthenticatedEnquiriesRoute = AuthenticatedEnquiriesRouteImport.update({
   path: '/enquiries',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLandlordDashboardRoute =
+  AuthenticatedLandlordDashboardRouteImport.update({
+    id: '/landlord-dashboard',
+    path: '/landlord-dashboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -166,15 +174,16 @@ export interface FileRoutesByFullPath {
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/inquiry': typeof InquiryRoute
-  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enquiries': typeof AuthenticatedEnquiriesRoute
+  '/landlord-dashboard': typeof AuthenticatedLandlordDashboardRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/saved': typeof AuthenticatedSavedRoute
@@ -191,15 +200,16 @@ export interface FileRoutesByTo {
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/inquiry': typeof InquiryRoute
-  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/enquiries': typeof AuthenticatedEnquiriesRoute
+  '/landlord-dashboard': typeof AuthenticatedLandlordDashboardRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/saved': typeof AuthenticatedSavedRoute
@@ -218,15 +228,16 @@ export interface FileRoutesById {
   '/forgot-email': typeof ForgotEmailRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/inquiry': typeof InquiryRoute
-  '/landlord-dashboard': typeof LandlordDashboardRoute
   '/list-a-house': typeof ListAHouseRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/enquiries': typeof AuthenticatedEnquiriesRoute
+  '/_authenticated/landlord-dashboard': typeof AuthenticatedLandlordDashboardRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/recently-viewed': typeof AuthenticatedRecentlyViewedRoute
   '/_authenticated/saved': typeof AuthenticatedSavedRoute
@@ -245,15 +256,16 @@ export interface FileRouteTypes {
     | '/forgot-email'
     | '/forgot-password'
     | '/inquiry'
-    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/admin-dashboard'
     | '/dashboard'
     | '/enquiries'
+    | '/landlord-dashboard'
     | '/notifications'
     | '/recently-viewed'
     | '/saved'
@@ -270,15 +282,16 @@ export interface FileRouteTypes {
     | '/forgot-email'
     | '/forgot-password'
     | '/inquiry'
-    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/admin-dashboard'
     | '/dashboard'
     | '/enquiries'
+    | '/landlord-dashboard'
     | '/notifications'
     | '/recently-viewed'
     | '/saved'
@@ -296,15 +309,16 @@ export interface FileRouteTypes {
     | '/forgot-email'
     | '/forgot-password'
     | '/inquiry'
-    | '/landlord-dashboard'
     | '/list-a-house'
     | '/login'
     | '/privacy'
     | '/register'
     | '/reset-password'
     | '/terms'
+    | '/_authenticated/admin-dashboard'
     | '/_authenticated/dashboard'
     | '/_authenticated/enquiries'
+    | '/_authenticated/landlord-dashboard'
     | '/_authenticated/notifications'
     | '/_authenticated/recently-viewed'
     | '/_authenticated/saved'
@@ -323,7 +337,6 @@ export interface RootRouteChildren {
   ForgotEmailRoute: typeof ForgotEmailRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InquiryRoute: typeof InquiryRoute
-  LandlordDashboardRoute: typeof LandlordDashboardRoute
   ListAHouseRoute: typeof ListAHouseRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -405,13 +418,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InquiryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/landlord-dashboard': {
-      id: '/landlord-dashboard'
-      path: '/landlord-dashboard'
-      fullPath: '/landlord-dashboard'
-      preLoaderRoute: typeof LandlordDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/list-a-house': {
       id: '/list-a-house'
       path: '/list-a-house'
@@ -454,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin-dashboard': {
+      id: '/_authenticated/admin-dashboard'
+      path: '/admin-dashboard'
+      fullPath: '/admin-dashboard'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -466,6 +479,13 @@ declare module '@tanstack/react-router' {
       path: '/enquiries'
       fullPath: '/enquiries'
       preLoaderRoute: typeof AuthenticatedEnquiriesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/landlord-dashboard': {
+      id: '/_authenticated/landlord-dashboard'
+      path: '/landlord-dashboard'
+      fullPath: '/landlord-dashboard'
+      preLoaderRoute: typeof AuthenticatedLandlordDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -507,8 +527,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedEnquiriesRoute: typeof AuthenticatedEnquiriesRoute
+  AuthenticatedLandlordDashboardRoute: typeof AuthenticatedLandlordDashboardRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedRecentlyViewedRoute: typeof AuthenticatedRecentlyViewedRoute
   AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
@@ -516,8 +538,10 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedEnquiriesRoute: AuthenticatedEnquiriesRoute,
+  AuthenticatedLandlordDashboardRoute: AuthenticatedLandlordDashboardRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedRecentlyViewedRoute: AuthenticatedRecentlyViewedRoute,
   AuthenticatedSavedRoute: AuthenticatedSavedRoute,
@@ -538,7 +562,6 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotEmailRoute: ForgotEmailRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InquiryRoute: InquiryRoute,
-  LandlordDashboardRoute: LandlordDashboardRoute,
   ListAHouseRoute: ListAHouseRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,

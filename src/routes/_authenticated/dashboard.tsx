@@ -15,12 +15,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Your student dashboard — NESTLY" },
+      { title: "Your tenant dashboard — NESTLY" },
       {
         name: "description",
         content: "Your saved homes, recent views, notifications and private enquiries on NESTLY.",
       },
-      { property: "og:title", content: "Your student dashboard — NESTLY" },
+      { property: "og:title", content: "Your tenant dashboard — NESTLY" },
       {
         property: "og:description",
         content: "Your saved homes, recent views, notifications and private enquiries on NESTLY.",
@@ -36,7 +36,7 @@ function DashboardPage() {
   return (
     <DashboardShell
       title="Your NESTLY space"
-      description="Search real accommodation and manage your private student account in one place."
+      description="Search real accommodation and manage your private tenant account in one place."
     >
       <DashboardContent />
     </DashboardShell>

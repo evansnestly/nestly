@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 export type Property = Database["public"]["Tables"]["properties"]["Row"] & {
   property_images?: Pick<
     Database["public"]["Tables"]["property_images"]["Row"],
-    "image_url" | "alt_text" | "sort_order"
+    "id" | "image_url" | "alt_text" | "sort_order" | "storage_path"
   >[];
 };
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];

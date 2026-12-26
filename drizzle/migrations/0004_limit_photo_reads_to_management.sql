@@ -1,0 +1,3 @@
+DROP POLICY photo_public_read ON storage.objects;
+DROP POLICY photo_authenticated_read ON storage.objects;
+CREATE POLICY photo_authenticated_read ON storage.objects FOR SELECT TO authenticated USING(bucket_id='property-photos' AND EXISTS(SELECT 1 FROM public.properties p WHERE p.id::text=(storage.foldername(name))[2] AND ((p.owner_id=(select auth.uid()) AND (select public.has_role((select auth.uid()),'landlord'))) OR (select public.has_role((select auth.uid()),'admin')))));

@@ -40,7 +40,7 @@ export function DashboardShell({
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-              Student dashboard
+              Tenant dashboard
             </p>
             <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">{title}</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
@@ -48,7 +48,7 @@ export function DashboardShell({
         </div>
         <nav
           className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-3"
-          aria-label="Student dashboard"
+          aria-label="Tenant dashboard"
         >
           {items.map((item) => {
             const Icon = item.icon;

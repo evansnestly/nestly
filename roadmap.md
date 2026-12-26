@@ -14,3 +14,5 @@ Only genuine stored listings are allowed; no sample data or new database structu
 - [ ] Build administrator listing approval, plot/user/access/enquiry management and real statistics.
 - [ ] Test role isolation and dashboard operations, then commit for the existing GitHub sync.
 - [ ] Assign the owner's administrator role after their registered email is confirmed.
+
+- [ ] Rename Student dashboard to Tenant dashboard and give administrators links to tenant and landlord dashboards.

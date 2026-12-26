@@ -522,6 +522,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_landlord_access: {
+        Args: { _grant: boolean; _user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "landlord" | "admin"

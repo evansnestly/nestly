@@ -27,9 +27,10 @@ export const listProperties = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Property[]> => {
     let query = supabase
       .from("properties")
-      .select("*, property_images(image_url, alt_text, sort_order, storage_path)")
+      .select("*, property_images(id, image_url, alt_text, sort_order, storage_path)")
       .eq("is_published", true)
-      .eq("is_demo", false);
+      .eq("is_demo", false)
+      .eq("moderation_status", "approved");
 
     if (data.q) {
       const term = data.q.replace(/[%,()]/g, " ").trim();
@@ -54,7 +55,7 @@ export const listProperties = createServerFn({ method: "GET" })
     const { data: properties, error } = await query;
     if (error) throw new Error("Properties could not be loaded.");
     const { withPropertyPhotos } = await import("./property-photos.server");
-    return withPropertyPhotos(supabase, properties ?? []);
+    return withPropertyPhotos(supabase, properties ?? [], true);
   });
 
 export const getPropertyBySlug = createServerFn({ method: "GET" })
@@ -62,13 +63,14 @@ export const getPropertyBySlug = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Property | null> => {
     const { data: property, error } = await supabase
       .from("properties")
-      .select("*, property_images(image_url, alt_text, sort_order, storage_path)")
+      .select("*, property_images(id, image_url, alt_text, sort_order, storage_path)")
       .eq("slug", data.slug)
       .eq("is_published", true)
       .eq("is_demo", false)
+      .eq("moderation_status", "approved")
       .maybeSingle();
     if (error) throw new Error("This property could not be loaded.");
     if (!property) return null;
     const { withPropertyPhotos } = await import("./property-photos.server");
-    return (await withPropertyPhotos(supabase, [property]))[0] ?? null;
+    return (await withPropertyPhotos(supabase, [property], true))[0] ?? null;
   });

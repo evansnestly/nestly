@@ -16,5 +16,7 @@ export function canManageProperty(roles: string[], userId: string, ownerId: stri
   return roles.includes("admin") || (roles.includes("landlord") && userId === ownerId);
 }
 export function canEnterManagement(roles: string[], mode: "admin" | "landlord") {
-  return mode === "admin" ? roles.includes("admin") : roles.includes("landlord") || roles.includes("admin");
+  return mode === "admin"
+    ? roles.includes("admin")
+    : roles.includes("landlord") || roles.includes("admin");
 }

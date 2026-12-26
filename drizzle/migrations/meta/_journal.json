@@ -29,6 +29,20 @@
       "when": 1798198539684,
       "tag": "0003_private_property_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798244075258,
+      "tag": "0004_limit_photo_reads_to_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798244109485,
+      "tag": "0005_bind_photographs_and_role_state",
+      "breakpoints": true
     }
   ]
 }
