@@ -18,6 +18,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+const phoneCountryCodes: Record<string, string> = {
+  "+254": "Kenya",
+  "+256": "Uganda",
+  "+255": "Tanzania",
+  "+250": "Rwanda",
+  "+1": "United States/Canada",
+  "+44": "United Kingdom",
+};
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -163,21 +179,45 @@ function EmailSection() {
   );
 }
 
-function PhoneSection({ profile }: { profile: Profile | null }) {
+export function PhoneSection({
+  profile,
+  showCountryCodeSelector = false,
+}: {
+  profile: Profile | null;
+  showCountryCodeSelector?: boolean;
+}) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const updateProfile = useServerFn(updateMyProfile);
+  const [countryCode, setCountryCode] = useState("+254");
   const [phone, setPhone] = useState(user?.phone ?? profile?.phone ?? "");
   const [pendingPhone, setPendingPhone] = useState("");
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
   useEffect(() => {
-    setPhone(user?.phone ?? profile?.phone ?? "");
-  }, [user?.phone, profile?.phone]);
+    const savedPhone = user?.phone ?? profile?.phone ?? "";
+    const savedCode =
+      Object.keys(phoneCountryCodes).find((code) => savedPhone.startsWith(code)) ?? "+254";
+    setCountryCode(savedCode);
+    setPhone(
+      showCountryCodeSelector && savedPhone.startsWith(savedCode)
+        ? savedPhone.slice(savedCode.length)
+        : savedPhone,
+    );
+  }, [showCountryCodeSelector, user?.phone, profile?.phone]);
 
   const requestMutation = useMutation({
     mutationFn: async () => {
-      const normalized = normalizePhone(phone);
+      const localNumber = phone.replace(/[\s()-]/g, "");
+      const digits = localNumber.replace(/\D/g, "");
+      const countryDigits = countryCode.slice(1);
+      const nationalNumber = digits.startsWith(countryDigits)
+        ? digits.slice(countryDigits.length)
+        : digits.replace(/^0/, "");
+      const normalized =
+        showCountryCodeSelector && !localNumber.startsWith("+")
+          ? normalizePhone(`${countryCode}${nationalNumber}`)
+          : normalizePhone(phone);
       const { error } = await supabase.auth.updateUser({ phone: normalized });
       if (error) throw error;
       return normalized;
@@ -204,6 +244,7 @@ function PhoneSection({ profile }: { profile: Profile | null }) {
       setVerifying(false);
       setCode("");
       void queryClient.invalidateQueries({ queryKey: ["student-dashboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["management"] });
     },
     onError: (error) => toast.error(error.message),
   });
@@ -218,6 +259,7 @@ function PhoneSection({ profile }: { profile: Profile | null }) {
       setPhone("");
       setVerifying(false);
       void queryClient.invalidateQueries({ queryKey: ["student-dashboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["management"] });
     },
     onError: (error) => toast.error(error.message),
   });
@@ -229,14 +271,30 @@ function PhoneSection({ profile }: { profile: Profile | null }) {
           <Label htmlFor="settings-phone">
             Phone number <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
-          <Input
-            id="settings-phone"
-            type="tel"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            placeholder="+254 7..."
-            className="mt-2 h-11 rounded-2xl bg-surface"
-          />
+          <div className="mt-2 grid grid-cols-[130px_minmax(0,1fr)] gap-2">
+            {showCountryCodeSelector && (
+              <Select value={countryCode} onValueChange={setCountryCode}>
+                <SelectTrigger aria-label="Country calling code" className="h-11 rounded-2xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(phoneCountryCodes).map(([code, country]) => (
+                    <SelectItem key={code} value={code}>
+                      {code} {country}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            <Input
+              id="settings-phone"
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder={showCountryCodeSelector ? "712 345 678" : "+254 7..."}
+              className="h-11 rounded-2xl bg-surface"
+            />
+          </div>
         </div>
         {user?.phone_confirmed_at && (
           <p className="inline-flex items-center gap-2 text-xs font-bold text-success">

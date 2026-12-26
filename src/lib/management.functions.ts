@@ -59,25 +59,35 @@ export const getManagementData = createServerFn({ method: "GET" })
       .range(propertyStart, propertyStart + 19);
     if (data.mode === "landlord") properties = properties.eq("owner_id", context.userId);
     if (data.status) properties = properties.eq("moderation_status", data.status);
-    const [homes, enquiries, plots, pending, approved, rejected, inactive] = await Promise.all([
-      properties,
-      context.supabase
-        .from("enquiries")
-        .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(enquiryStart, enquiryStart + 19),
-      context.supabase.from("plots").select("*").order("name").limit(100),
-      ...["pending", "approved", "rejected", "inactive"].map((status) => {
-        let query = context.supabase
-          .from("properties")
-          .select("id", { count: "exact", head: true })
-          .eq("moderation_status", status);
-        if (data.mode === "landlord") query = query.eq("owner_id", context.userId);
-        return query;
-      }),
-    ]);
-    if ([homes, enquiries, plots, pending, approved, rejected, inactive].some((r) => r?.error))
+    const [homes, enquiries, plots, profile, pending, approved, rejected, inactive] =
+      await Promise.all([
+        properties,
+        context.supabase
+          .from("enquiries")
+          .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(enquiryStart, enquiryStart + 19),
+        context.supabase.from("plots").select("*").order("name").limit(100),
+        context.supabase
+          .from("profiles")
+          .select("full_name, phone")
+          .eq("id", context.userId)
+          .maybeSingle(),
+        ...["pending", "approved", "rejected", "inactive"].map((status) => {
+          let query = context.supabase
+            .from("properties")
+            .select("id", { count: "exact", head: true })
+            .eq("moderation_status", status);
+          if (data.mode === "landlord") query = query.eq("owner_id", context.userId);
+          return query;
+        }),
+      ]);
+    if (
+      [homes, enquiries, plots, profile, pending, approved, rejected, inactive].some(
+        (r) => r?.error,
+      )
+    )
       throw new Error("Dashboard information could not be loaded.");
     const { withPropertyPhotos } = await import("./property-photos.server");
     const photoHomes = await withPropertyPhotos(context.supabase, homes.data ?? []);
@@ -94,6 +104,7 @@ export const getManagementData = createServerFn({ method: "GET" })
       enquiries: contacts,
       enquiryTotal: enquiries.count ?? 0,
       plots: plots.data ?? [],
+      profile: profile.data,
       stats: {
         pending: pending?.count ?? 0,
         approved: approved?.count ?? 0,
@@ -148,6 +159,36 @@ export const saveManagedProperty = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Your property could not be submitted.");
     return result.data;
   });
+
+export const updateManagedAvailability = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    idSchema.extend({ availability: z.enum(["available", "limited", "unavailable"]) }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const { requireManagement } = await import("./management.server");
+    const roles = await requireManagement(context.supabase, context.userId, "landlord");
+    const property = await context.supabase
+      .from("properties")
+      .select("owner_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (
+      property.error ||
+      !property.data ||
+      !canManageProperty(roles, context.userId, property.data.owner_id)
+    )
+      throw new Error("This property cannot be updated.");
+    const { error } = await context.supabase
+      .from("properties")
+      .update({ availability: data.availability })
+      .eq("id", data.id)
+      .select("id")
+      .single();
+    if (error) throw new Error("Property availability could not be updated.");
+    return { ok: true };
+  });
+
 export const moderateProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
