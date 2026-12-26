@@ -12,12 +12,12 @@ export const Route = createFileRoute("/_authenticated/recently-viewed")({
       { title: "Recently viewed homes — NESTLY" },
       {
         name: "description",
-        content: "Return to properties you viewed in your private student account.",
+        content: "Return to properties you viewed in your private tenant account.",
       },
       { property: "og:title", content: "Recently viewed homes — NESTLY" },
       {
         property: "og:description",
-        content: "Return to properties you viewed in your private student account.",
+        content: "Return to properties you viewed in your private tenant account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function RecentlyViewedPage() {
   return (
     <DashboardShell
       title="Recently viewed"
-      description="Return to the real property listings you have opened from your student account."
+      description="Return to the real property listings you have opened from your tenant account."
     >
       <RecentlyViewedContent />
     </DashboardShell>

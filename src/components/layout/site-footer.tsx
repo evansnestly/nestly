@@ -50,9 +50,9 @@ export function SiteFooter({ brandTagline }: { brandTagline?: string } = {}) {
             <Link to="/privacy" className="hover:text-primary">
               Privacy Policy
             </Link>
-            <span aria-disabled="true" title="Terms and Conditions page is not available yet">
+            <Link to="/terms" className="hover:text-primary">
               Terms and Conditions
-            </span>
+            </Link>
             <Link to="/contact" className="hover:text-primary">
               Help &amp; Support
             </Link>
