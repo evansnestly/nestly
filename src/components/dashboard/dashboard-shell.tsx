@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { DashboardSignOutButton, SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/utils";
 import { useSectionNavigation } from "@/hooks/use-section-navigation";
 
@@ -45,7 +45,7 @@ export function DashboardShell({
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
               Tenant dashboard
@@ -53,6 +53,7 @@ export function DashboardShell({
             <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">{title}</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
           </div>
+          <DashboardSignOutButton />
         </div>
         <nav
           className={cn(

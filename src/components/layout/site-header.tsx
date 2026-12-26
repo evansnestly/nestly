@@ -31,23 +31,10 @@ const links = [
 ] as const;
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
-  const { loading, user, signOut } = useAuth();
-  const queryClient = useQueryClient();
+  const { loading, user } = useAuth();
   const hasLandlordAccount = user?.user_metadata.account_type === "landlord";
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      setOpen(false);
-      await navigate({ to: "/login", replace: true });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not sign out. Please try again.");
-    }
-  };
+  const handleSignOut = useSignOutAction(() => setOpen(false));
 
   return (
     <header
@@ -146,4 +133,36 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
     </header>
   );
+}
+
+export function DashboardSignOutButton() {
+  const handleSignOut = useSignOutAction();
+
+  return (
+    <Button
+      variant="outline"
+      onClick={() => void handleSignOut()}
+      className="shrink-0 rounded-full"
+    >
+      <LogOut /> Sign out
+    </Button>
+  );
+}
+
+function useSignOutAction(onSignedOut?: () => void) {
+  const { signOut } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  return async () => {
+    try {
+      await signOut();
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      onSignedOut?.();
+      await navigate({ to: "/login", replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not sign out. Please try again.");
+    }
+  };
 }

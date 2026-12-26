@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import type { Property } from "@/lib/types";
 import * as actions from "@/lib/management.functions";
-import { SiteHeader } from "@/components/layout/site-header";
+import { DashboardSignOutButton, SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { DashboardSection } from "@/components/dashboard/dashboard-shell";
 import { useSectionNavigation } from "@/hooks/use-section-navigation";
@@ -118,6 +118,7 @@ export function ManagementDashboard({
             : "Manage your property submissions, photographs and tenant enquiries."}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
+          <DashboardSignOutButton />
           <Button asChild variant="outline" className="rounded-full">
             <Link to="/dashboard">Tenant dashboard</Link>
           </Button>
