@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 
@@ -8,7 +7,7 @@ export function SocialSignIn() {
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const signIn = async (provider: "google" | "lovable") => {
+  const signIn = async (provider: "google") => {
     setError("");
     setPending(provider);
     try {
@@ -54,16 +53,6 @@ export function SocialSignIn() {
           />
         </svg>
         {pending === "google" ? "Connecting to Google…" : "Continue with Google"}
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!!pending}
-        onClick={() => void signIn("lovable")}
-        className="h-12 w-full rounded-full"
-      >
-        <LovableMark className="size-[18px]" />
-        {pending === "lovable" ? "Connecting to Lovable…" : "Continue with Lovable"}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
