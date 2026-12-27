@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -110,6 +111,7 @@ function RegisterPage() {
       title="Create your account"
       description="Save homes, send private enquiries and keep your search in one place. No university details needed."
     >
+      <SocialSignIn />
       <form onSubmit={submit} className="grid gap-4">
         <div>
           <Label htmlFor="full-name">Full name</Label>

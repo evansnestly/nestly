@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { useAuth } from "@/lib/auth-context";
 import { cn } from "@/lib/utils";
+import { DashboardLinks } from "@/components/management/dashboard-links";
 import { NestlyLogo } from "@/components/layout/nestly-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,9 +36,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   const handleSignOut = async () => {
     try {
-      await signOut();
       await queryClient.cancelQueries();
       queryClient.clear();
+      await signOut();
       setOpen(false);
       await navigate({ to: "/login", replace: true });
     } catch (error) {
@@ -72,12 +73,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         </nav>
         {!loading && user && (
           <div className="hidden items-center gap-3 xl:flex">
-            <Link
-              to="/dashboard"
-              className="text-sm font-bold text-foreground transition-colors hover:text-primary"
-            >
-              Dashboard
-            </Link>
+            <DashboardLinks />
             <Button
               variant="ghost"
               size="sm"
@@ -119,14 +115,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               ))}
               {!loading && user && (
                 <>
-                  <SheetClose asChild>
-                    <Link
-                      to="/dashboard"
-                      className="rounded-2xl px-4 py-3 text-lg font-bold text-primary hover:bg-secondary"
-                    >
-                      Dashboard
-                    </Link>
-                  </SheetClose>
+                  <DashboardLinks />
                   <button
                     type="button"
                     onClick={() => void handleSignOut()}

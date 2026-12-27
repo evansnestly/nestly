@@ -10,7 +10,9 @@ export function PropertyArt({ property, large = false }: { property: Property; l
   const image = property.property_images?.slice().sort((a, b) => a.sort_order - b.sort_order)[0];
   if (image?.image_url) {
     return (
-      <div className={`relative overflow-hidden bg-property-art ${large ? "min-h-[360px] rounded-3xl" : "aspect-[4/3] rounded-t-3xl"}`}>
+      <div
+        className={`relative overflow-hidden bg-property-art ${large ? "min-h-[360px] rounded-3xl" : "aspect-[4/3] rounded-t-3xl"}`}
+      >
         <img
           src={image.image_url}
           alt={image.alt_text || property.title}

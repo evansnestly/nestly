@@ -16,3 +16,5 @@ Only genuine stored listings are allowed; no sample data or new database structu
 - [ ] Assign the owner's administrator role after their registered email is confirmed.
 
 - [ ] Rename Student dashboard to Tenant dashboard and give administrators links to tenant and landlord dashboards.
+
+- [ ] Enable and verify Google and Lovable sign-in buttons alongside email sign-in.

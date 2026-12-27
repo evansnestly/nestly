@@ -29,7 +29,8 @@ export const getManagementData = createServerFn({ method: "GET" })
   )
   .handler(async ({ context, data }) => {
     const { requireManagement } = await import("./management.server");
-    await requireManagement(context.supabase, context.userId, data.mode);
+    const roles = await requireManagement(context.supabase, context.userId, data.mode);
+    const ownOnly = data.mode === "landlord" && !roles.includes("admin");
     const start = data.page * 20;
     let properties = context.supabase
       .from("properties")
@@ -37,37 +38,40 @@ export const getManagementData = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .order("id")
       .range(start, start + 19);
-    if (data.mode === "landlord") properties = properties.eq("owner_id", context.userId);
+    if (ownOnly) properties = properties.eq("owner_id", context.userId);
     if (data.status) properties = properties.eq("moderation_status", data.status);
-    const [homes, enquiries, plots, pending, approved, rejected, inactive] = await Promise.all([
+    let enquiryQuery = context.supabase
+      .from("enquiries")
+      .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(start, start + 19);
+    if (ownOnly) enquiryQuery = enquiryQuery.eq("property.owner_id", context.userId);
+    const [homes, enquiries, plots] = await Promise.all([
       properties,
-      context.supabase
-        .from("enquiries")
-        .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, start + 19),
+      enquiryQuery,
       context.supabase.from("plots").select("*").order("name").limit(100),
-      ...["pending", "approved", "rejected", "inactive"].map((status) => {
+    ]);
+    const [pending, approved, rejected, inactive] = await Promise.all(
+      ["pending", "approved", "rejected", "inactive"].map((status) => {
         let query = context.supabase
           .from("properties")
           .select("id", { count: "exact", head: true })
           .eq("moderation_status", status);
-        if (data.mode === "landlord") query = query.eq("owner_id", context.userId);
+        if (ownOnly) query = query.eq("owner_id", context.userId);
         return query;
       }),
-    ]);
+    );
     if ([homes, enquiries, plots, pending, approved, rejected, inactive].some((r) => r?.error))
       throw new Error("Dashboard information could not be loaded.");
     const { withPropertyPhotos } = await import("./property-photos.server");
     const photoHomes = await withPropertyPhotos(context.supabase, homes.data ?? []);
-    const contacts = await Promise.all(
-      (enquiries.data ?? []).map(async (enquiry) => {
-        const result = await context.supabase.rpc("enquiry_contact", { _enquiry_id: enquiry.id });
-        if (result.error) throw new Error("Enquiry details could not be loaded.");
-        return { ...enquiry, contact: result.data?.[0] ?? { email: null, phone: null } };
-      }),
-    );
+    const contacts = [];
+    for (const enquiry of enquiries.data ?? []) {
+      const result = await context.supabase.rpc("enquiry_contact", { _enquiry_id: enquiry.id });
+      if (result.error) throw new Error("Enquiry details could not be loaded.");
+      contacts.push({ ...enquiry, contact: result.data?.[0] ?? { email: null, phone: null } });
+    }
     return {
       properties: photoHomes,
       total: homes.count ?? 0,
@@ -209,15 +213,13 @@ export const attachPropertyPhoto = createServerFn({ method: "POST" })
       .eq("property_id", data.propertyId);
     if (photoCount.error || (photoCount.count ?? 0) >= 12)
       throw new Error("A property can have up to 12 photographs.");
-    const { error } = await context.supabase
-      .from("property_images")
-      .insert({
-        property_id: data.propertyId,
-        image_url: "",
-        storage_path: data.path,
-        alt_text: data.alt,
-        sort_order: photoCount.count ?? 0,
-      });
+    const { error } = await context.supabase.from("property_images").insert({
+      property_id: data.propertyId,
+      image_url: "",
+      storage_path: data.path,
+      alt_text: data.alt,
+      sort_order: photoCount.count ?? 0,
+    });
     if (error) throw new Error("Your photograph could not be attached to this property.");
     return { ok: true };
   });
@@ -312,21 +314,11 @@ export const manageLandlordRole = createServerFn({ method: "POST" })
     const { requireManagement } = await import("./management.server");
     await requireManagement(context.supabase, context.userId, "admin");
     if (data.userId === context.userId) throw new Error("You cannot change your own access.");
-    const result = data.grant
-      ? await context.supabase.from("user_roles").insert({ user_id: data.userId, role: "landlord" })
-      : await context.supabase
-          .from("user_roles")
-          .delete()
-          .eq("user_id", data.userId)
-          .eq("role", "landlord");
-    if (result.error && result.error.code !== "23505")
-      throw new Error("Landlord access could not be changed.");
-    const request = await context.supabase
-      .from("landlord_access_requests")
-      .update({ status: data.grant ? "approved" : "rejected" })
-      .eq("user_id", data.userId);
-    if (request.error)
-      throw new Error("Access changed, but the request status could not be updated. Please retry.");
+    const result = await context.supabase.rpc("set_landlord_access", {
+      _user_id: data.userId,
+      _grant: data.grant,
+    });
+    if (result.error) throw new Error("Landlord access could not be changed.");
     return { ok: true };
   });
 export const manageUserAccount = createServerFn({ method: "POST" })

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, KeyRound, UserRoundPlus } from "lucide-react";
 
+import { DashboardLinks } from "@/components/management/dashboard-links";
 import { useAuth } from "@/lib/auth-context";
 import { InfoCard, InfoPage } from "@/components/layout/info-page";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ function AccountPage() {
       ) : user ? (
         <InfoCard title="You are signed in">
           <p>Continue to your account dashboard.</p>
+          <DashboardLinks />
           <Button asChild className="mt-5 rounded-full">
             <Link to="/dashboard">
               Go to dashboard <ArrowRight />

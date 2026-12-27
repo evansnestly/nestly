@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ function LoginPage() {
       title="Welcome back"
       description="Your saved homes and private enquiries are waiting."
     >
+      <SocialSignIn />
       <form onSubmit={submit} className="grid gap-4">
         <div>
           <Label htmlFor="login-identifier">Email or phone number</Label>

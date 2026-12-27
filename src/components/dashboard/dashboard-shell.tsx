@@ -10,6 +10,7 @@ import {
   Settings,
 } from "lucide-react";
 
+import { DashboardLinks } from "@/components/management/dashboard-links";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,9 @@ export function DashboardShell({
             <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">{title}</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
           </div>
+        </div>
+        <div className="mt-5">
+          <DashboardLinks />
         </div>
         <nav
           className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-3"

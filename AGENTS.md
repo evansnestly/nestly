@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Management modules
+- Keep landlord/admin operations in management server functions, validating the caller's protected roles before every action; database policies enforce ownership and moderation independently.
+- Keep photo objects private and sign public photos only for approved, published properties; listing photo paths must bind to their property and owner.

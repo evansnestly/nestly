@@ -83,12 +83,14 @@ export const getStudentDashboard = createServerFn({ method: "GET" })
         .select(
           "id, message, status, created_at, share_email, share_phone, property:properties(title, slug)",
         )
+        .eq("student_id", context.userId)
         .order("created_at", { ascending: false }),
       context.supabase
         .from("properties")
         .select("*, property_images(id, image_url, alt_text, sort_order, storage_path)")
         .eq("is_published", true)
         .eq("is_demo", false)
+        .eq("moderation_status", "approved")
         .order("created_at", { ascending: false })
         .limit(3),
       context.supabase
