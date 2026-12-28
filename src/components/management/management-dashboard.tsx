@@ -102,13 +102,15 @@ export function ManagementDashboard({
             : "Manage your property submissions, photographs and tenant enquiries."}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="rounded-full">
-            <Link to="/dashboard">Tenant dashboard</Link>
-          </Button>
           {mode === "admin" && (
-            <Button asChild variant="outline" className="rounded-full">
-              <Link to="/landlord-dashboard">Landlord dashboard</Link>
-            </Button>
+            <>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/dashboard">Tenant dashboard</Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/landlord-dashboard">Landlord dashboard</Link>
+              </Button>
+            </>
           )}
           <Button asChild variant="ghost" className="rounded-full">
             <Link to="/settings">Account settings</Link>

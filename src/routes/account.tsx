@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, KeyRound, UserRoundPlus } from "lucide-react";
 
 import { DashboardLinks } from "@/components/management/dashboard-links";
+import { useManagementRoles } from "@/hooks/use-management-roles";
 import { useAuth } from "@/lib/auth-context";
 import { InfoCard, InfoPage } from "@/components/layout/info-page";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/account")({
 
 function AccountPage() {
   const { loading, user } = useAuth();
+  const { data: roles = [] } = useManagementRoles();
 
   return (
     <InfoPage
@@ -38,7 +40,13 @@ function AccountPage() {
           <p>Continue to your account dashboard.</p>
           <DashboardLinks />
           <Button asChild className="mt-5 rounded-full">
-            <Link to="/dashboard">
+            <Link
+              to={
+                roles.includes("landlord") && !roles.includes("admin")
+                  ? "/landlord-dashboard"
+                  : "/dashboard"
+              }
+            >
               Go to dashboard <ArrowRight />
             </Link>
           </Button>
