@@ -18,7 +18,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({
-    oauth: z.literal("1").optional(),
+    oauth: z.literal(1).optional(),
     accountType: z.enum(["tenant", "landlord"]).optional(),
   }),
   head: () => ({
@@ -63,7 +63,7 @@ function LoginPage() {
   );
 
   useEffect(() => {
-    if (search.oauth !== "1" || !user || loading || oauthHandled.current) return;
+    if (search.oauth !== 1 || !user || loading || oauthHandled.current) return;
     oauthHandled.current = true;
     setPending(true);
     void routeSignedInAccount(search.accountType ?? accountType)

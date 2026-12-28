@@ -33,7 +33,7 @@ const registerSchema = z
 export const Route = createFileRoute("/register")({
   validateSearch: z.object({
     accountType: z.enum(["tenant", "landlord"]).optional(),
-    complete: z.literal("1").optional(),
+    complete: z.literal(1).optional(),
   }),
   head: () => ({
     meta: [
@@ -73,7 +73,7 @@ function RegisterPage() {
   );
 
   useEffect(() => {
-    if (search.complete !== "1" || !search.accountType || !user || loading || oauthHandled.current)
+    if (search.complete !== 1 || !search.accountType || !user || loading || oauthHandled.current)
       return;
     oauthHandled.current = true;
     setPending(true);
