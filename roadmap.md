@@ -18,3 +18,6 @@ Only genuine stored listings are allowed; no sample data or new database structu
 - [ ] Rename Student dashboard to Tenant dashboard and give administrators links to tenant and landlord dashboards.
 
 - [x] Keep Google and email sign-in; remove the Lovable option and verify both authentication screens.
+
+## Account types and dashboard access
+- [ ] Ask whether a new account is for a tenant or landlord, route to the correct access flow, and add bottom-of-dashboard logout controls.

@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { z } from "zod";
+import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
+import { getAccountLanding } from "@/lib/account-landing";
+import { useAuth } from "@/lib/auth-context";
+import { getMyRoles, requestLandlordAccess } from "@/lib/management.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -11,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: z.object({ oauth: z.literal("1").optional() }),
   head: () => ({
     meta: [
       { title: "Sign in — NESTLY" },
@@ -32,10 +38,34 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const { user, loading } = useAuth();
+  const getRoles = useServerFn(getMyRoles);
+  const requestAccess = useServerFn(requestLandlordAccess);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const oauthHandled = useRef(false);
+
+  const routeSignedInAccount = useCallback(
+    async (accountType: unknown) => {
+      const roles = accountType === "landlord" ? await getRoles() : [];
+      const landing = getAccountLanding(accountType, roles);
+      if (landing.requestLandlordAccess) await requestAccess();
+      await navigate({ to: landing.destination });
+    },
+    [getRoles, navigate, requestAccess],
+  );
+
+  useEffect(() => {
+    if (search.oauth !== "1" || !user || loading || oauthHandled.current) return;
+    oauthHandled.current = true;
+    setPending(true);
+    void routeSignedInAccount(user.user_metadata["account_type"])
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Could not open your account."))
+      .finally(() => setPending(false));
+  }, [loading, routeSignedInAccount, search.oauth, user]);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,21 +74,40 @@ function LoginPage() {
     const credentials = identifier.includes("@")
       ? { email: identifier.trim(), password }
       : { phone: normalizePhone(identifier), password };
-    const { error: signInError } = await supabase.auth.signInWithPassword(credentials);
-    setPending(false);
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(credentials);
     if (signInError) {
+      setPending(false);
       setError(signInError.message);
       return;
     }
-    void navigate({ to: "/dashboard" });
+    if (!data.user) {
+      setPending(false);
+      setError("Your account could not be loaded. Please try again.");
+      return;
+    }
+    try {
+      await routeSignedInAccount(data.user.user_metadata["account_type"]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not open your account.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
     <AuthLayout
       title="Welcome back"
-      description="Your saved homes and private enquiries are waiting."
+      description="Sign in to continue to your NESTLY tenant or landlord account."
     >
-      <SocialSignIn />
+      <SocialSignIn
+        redirectPath="/login?oauth=1"
+        onComplete={async () => {
+          const { data, error: userError } = await supabase.auth.getUser();
+          if (userError || !data.user)
+            throw userError ?? new Error("Your account could not be loaded. Please try again.");
+          await routeSignedInAccount(data.user.user_metadata["account_type"]);
+        }}
+      />
       <form onSubmit={submit} className="grid gap-4">
         <div>
           <Label htmlFor="login-identifier">Email or phone number</Label>

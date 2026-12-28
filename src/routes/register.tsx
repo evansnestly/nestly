@@ -1,21 +1,27 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { z } from "zod";
+import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
+import { getAccountLanding, type AccountType } from "@/lib/account-landing";
+import { useAuth } from "@/lib/auth-context";
+import { getMyRoles, requestLandlordAccess } from "@/lib/management.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const registerSchema = z
   .object({
     fullName: z.string().trim().min(2, "Enter your full name.").max(100),
     email: z.string().trim().email("Enter a valid email address."),
     phone: z.string().trim().max(30).optional(),
+    accountType: z.enum(["tenant", "landlord"]),
     password: z.string().min(8, "Use at least 8 characters."),
     confirmPassword: z.string(),
   })
@@ -25,12 +31,13 @@ const registerSchema = z
   });
 
 export const Route = createFileRoute("/register")({
+  validateSearch: z.object({ accountType: z.enum(["tenant", "landlord"]).optional() }),
   head: () => ({
     meta: [
-      { title: "Create your student account — NESTLY" },
-      { name: "description", content: "Create a privacy-first NESTLY student account." },
-      { property: "og:title", content: "Create your student account — NESTLY" },
-      { property: "og:description", content: "Create a privacy-first NESTLY student account." },
+      { title: "Create your NESTLY account" },
+      { name: "description", content: "Create a NESTLY tenant or landlord account." },
+      { property: "og:title", content: "Create your NESTLY account" },
+      { property: "og:description", content: "Create a NESTLY tenant or landlord account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,14 +47,43 @@ export const Route = createFileRoute("/register")({
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const { user, loading } = useAuth();
+  const getRoles = useServerFn(getMyRoles);
+  const requestAccess = useServerFn(requestLandlordAccess);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [accountType, setAccountType] = useState<AccountType>(search.accountType ?? "tenant");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const oauthHandled = useRef(false);
+
+  const finishSignup = useCallback(
+    async (chosenType: AccountType) => {
+      const { error: metadataError } = await supabase.auth.updateUser({
+        data: { account_type: chosenType },
+      });
+      if (metadataError) throw metadataError;
+      const roles = chosenType === "landlord" ? await getRoles() : [];
+      const landing = getAccountLanding(chosenType, roles);
+      if (landing.requestLandlordAccess) await requestAccess();
+      await navigate({ to: landing.destination });
+    },
+    [getRoles, navigate, requestAccess],
+  );
+
+  useEffect(() => {
+    if (!search.accountType || !user || loading || oauthHandled.current) return;
+    oauthHandled.current = true;
+    setPending(true);
+    void finishSignup(search.accountType)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "Account setup failed."))
+      .finally(() => setPending(false));
+  }, [finishSignup, loading, search.accountType, user]);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -56,6 +92,7 @@ function RegisterPage() {
       fullName,
       email,
       phone: phone || undefined,
+      accountType,
       password,
       confirmPassword,
     });
@@ -71,19 +108,27 @@ function RegisterPage() {
         data: {
           full_name: parsed.data.fullName,
           phone: parsed.data.phone ? normalizePhone(parsed.data.phone) : null,
+          account_type: parsed.data.accountType,
         },
         emailRedirectTo: window.location.origin,
       },
     });
-    setPending(false);
     if (signUpError) {
+      setPending(false);
       setError(signUpError.message);
       return;
     }
     if (data.session) {
-      void navigate({ to: "/dashboard" });
+      try {
+        await finishSignup(parsed.data.accountType);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Account setup failed.");
+      } finally {
+        setPending(false);
+      }
       return;
     }
+    setPending(false);
     setSubmitted(true);
   };
 
@@ -97,6 +142,12 @@ function RegisterPage() {
             We sent a confirmation link to <strong className="text-foreground">{email}</strong>.
             Click it before signing in.
           </p>
+          {accountType === "landlord" && (
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              After you sign in, you can request landlord access. An administrator must approve it
+              before you can manage properties.
+            </p>
+          )}
           <Button asChild variant="outline" className="mt-6 rounded-full">
             <Link to="/login">
               Go to sign in <ArrowRight />
@@ -111,7 +162,45 @@ function RegisterPage() {
       title="Create your account"
       description="Save homes, send private enquiries and keep your search in one place. No university details needed."
     >
-      <SocialSignIn />
+      <div className="mb-5">
+        <Label className="text-sm font-bold">I’m creating an account as</Label>
+        <RadioGroup
+          value={accountType}
+          onValueChange={(value) => setAccountType(value as AccountType)}
+          aria-label="I’m creating an account as"
+          className="mt-2 grid grid-cols-2 gap-3"
+          disabled={pending}
+        >
+          <label
+            htmlFor="account-type-tenant"
+            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${accountType === "tenant" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary"}`}
+          >
+            <RadioGroupItem id="account-type-tenant" value="tenant" className="mt-1" />
+            <span>
+              <span className="block font-bold">Tenant</span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                Find and manage a place to live.
+              </span>
+            </span>
+          </label>
+          <label
+            htmlFor="account-type-landlord"
+            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${accountType === "landlord" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary"}`}
+          >
+            <RadioGroupItem id="account-type-landlord" value="landlord" className="mt-1" />
+            <span>
+              <span className="block font-bold">Landlord</span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                Manage a property after approval.
+              </span>
+            </span>
+          </label>
+        </RadioGroup>
+      </div>
+      <SocialSignIn
+        redirectPath={`/register?accountType=${accountType}`}
+        onComplete={() => finishSignup(accountType)}
+      />
       <form onSubmit={submit} className="grid gap-4">
         <div>
           <Label htmlFor="full-name">Full name</Label>
@@ -190,7 +279,7 @@ function RegisterPage() {
           {pending ? "Creating account..." : "Create account"}
           <ArrowRight />
         </Button>
-        <p className="text-center text-xs leading-5 text-muted-foreground">
+          <p className="text-center text-xs leading-5 text-muted-foreground">
           By creating an account, you agree to NESTLY’s{" "}
           <Link to="/privacy" className="text-primary underline">
             privacy notice

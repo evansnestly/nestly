@@ -3,7 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 
-export function SocialSignIn() {
+export function SocialSignIn({
+  redirectPath,
+  onComplete,
+}: {
+  redirectPath?: string;
+  onComplete?: () => Promise<void>;
+}) {
   const navigate = useNavigate();
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -12,11 +18,14 @@ export function SocialSignIn() {
     setPending(provider);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+        redirect_uri: redirectPath
+          ? new URL(redirectPath, window.location.origin).toString()
+          : window.location.origin,
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
-      await navigate({ to: "/dashboard" });
+      if (onComplete) await onComplete();
+      else await navigate({ to: "/dashboard" });
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Sign-in could not be completed. Please try again.",
