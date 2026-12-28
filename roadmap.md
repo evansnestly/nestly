@@ -23,3 +23,4 @@ Only genuine stored listings are allowed; no sample data or new database structu
 ## Account types and dashboard access
 
 - [x] Ask whether a person is signing up or signing in as a tenant or landlord, route to the matching dashboard, and add bottom-of-dashboard logout controls.
+- [ ] Add a clear dashboard switch for signed-in tenants; allow them to enable landlord access on their own account without signing out.
