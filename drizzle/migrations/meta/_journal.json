@@ -50,6 +50,13 @@
       "when": 1798469163378,
       "tag": "0006_allow_landlord_self_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798497954765,
+      "tag": "0007_validate_account_recovery_submissions",
+      "breakpoints": true
     }
   ]
 }
