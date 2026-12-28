@@ -9,6 +9,7 @@ import type { Property } from "@/lib/types";
 import * as actions from "@/lib/management.functions";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DashboardSection } from "@/components/dashboard/dashboard-shell";
 import { PropertyArt } from "@/components/properties/property-card";
 import { Button } from "@/components/ui/button";
@@ -336,6 +337,9 @@ export function ManagementDashboard({
               </>
             )
           )}
+        </div>
+        <div className="mt-10 flex justify-end border-t border-border pt-6">
+          <SignOutButton />
         </div>
       </main>
       <SiteFooter />

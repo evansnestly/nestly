@@ -1,0 +1,1 @@
+CREATE POLICY roles_self_register_landlord ON public.user_roles FOR INSERT TO authenticated WITH CHECK (user_id = (SELECT auth.uid()) AND role = 'landlord'::public.app_role);

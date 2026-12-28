@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
 import { getAccountLanding, type AccountType } from "@/lib/account-landing";
 import { useAuth } from "@/lib/auth-context";
-import { getMyRoles, requestLandlordAccess } from "@/lib/management.functions";
+import { registerLandlordAccount } from "@/lib/account.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,10 @@ const registerSchema = z
   });
 
 export const Route = createFileRoute("/register")({
-  validateSearch: z.object({ accountType: z.enum(["tenant", "landlord"]).optional() }),
+  validateSearch: z.object({
+    accountType: z.enum(["tenant", "landlord"]).optional(),
+    complete: z.literal("1").optional(),
+  }),
   head: () => ({
     meta: [
       { title: "Create your NESTLY account" },
@@ -49,8 +52,7 @@ function RegisterPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const { user, loading } = useAuth();
-  const getRoles = useServerFn(getMyRoles);
-  const requestAccess = useServerFn(requestLandlordAccess);
+  const assignLandlord = useServerFn(registerLandlordAccount);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -64,20 +66,15 @@ function RegisterPage() {
 
   const finishSignup = useCallback(
     async (chosenType: AccountType) => {
-      const { error: metadataError } = await supabase.auth.updateUser({
-        data: { account_type: chosenType },
-      });
-      if (metadataError) throw metadataError;
-      const roles = chosenType === "landlord" ? await getRoles() : [];
-      const landing = getAccountLanding(chosenType, roles);
-      if (landing.requestLandlordAccess) await requestAccess();
-      await navigate({ to: landing.destination });
+      if (chosenType === "landlord") await assignLandlord();
+      await navigate({ to: getAccountLanding(chosenType) });
     },
-    [getRoles, navigate, requestAccess],
+    [assignLandlord, navigate],
   );
 
   useEffect(() => {
-    if (!search.accountType || !user || loading || oauthHandled.current) return;
+    if (search.complete !== "1" || !search.accountType || !user || loading || oauthHandled.current)
+      return;
     oauthHandled.current = true;
     setPending(true);
     void finishSignup(search.accountType)
@@ -110,7 +107,10 @@ function RegisterPage() {
           phone: parsed.data.phone ? normalizePhone(parsed.data.phone) : null,
           account_type: parsed.data.accountType,
         },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: new URL(
+          `/register?accountType=${parsed.data.accountType}&complete=1`,
+          window.location.origin,
+        ).toString(),
       },
     });
     if (signUpError) {
@@ -144,8 +144,7 @@ function RegisterPage() {
           </p>
           {accountType === "landlord" && (
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              After you sign in, you can request landlord access. An administrator must approve it
-              before you can manage properties.
+              After confirming your email, you’ll continue to the landlord dashboard.
             </p>
           )}
           <Button asChild variant="outline" className="mt-6 rounded-full">
@@ -191,14 +190,14 @@ function RegisterPage() {
             <span>
               <span className="block font-bold">Landlord</span>
               <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                Manage a property after approval.
+                Manage your listings and enquiries.
               </span>
             </span>
           </label>
         </RadioGroup>
       </div>
       <SocialSignIn
-        redirectPath={`/register?accountType=${accountType}`}
+        redirectPath={`/register?accountType=${accountType}&complete=1`}
         onComplete={() => finishSignup(accountType)}
       />
       <form onSubmit={submit} className="grid gap-4">
@@ -279,7 +278,7 @@ function RegisterPage() {
           {pending ? "Creating account..." : "Create account"}
           <ArrowRight />
         </Button>
-          <p className="text-center text-xs leading-5 text-muted-foreground">
+        <p className="text-center text-xs leading-5 text-muted-foreground">
           By creating an account, you agree to NESTLY’s{" "}
           <Link to="/privacy" className="text-primary underline">
             privacy notice

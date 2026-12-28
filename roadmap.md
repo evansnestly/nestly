@@ -9,6 +9,7 @@
 Only genuine stored listings are allowed; no sample data or new database structure. GitHub remote delivery is controlled by Lovable sync and cannot be confirmed from the sandbox.
 
 ## Landlord and administrator dashboards
+
 - [ ] Add secure roles, listing ownership/moderation, plots and genuine photo storage.
 - [ ] Build landlord property and photo management with consent-limited enquiries.
 - [ ] Build administrator listing approval, plot/user/access/enquiry management and real statistics.
@@ -20,4 +21,5 @@ Only genuine stored listings are allowed; no sample data or new database structu
 - [x] Keep Google and email sign-in; remove the Lovable option and verify both authentication screens.
 
 ## Account types and dashboard access
-- [ ] Ask whether a new account is for a tenant or landlord, route to the correct access flow, and add bottom-of-dashboard logout controls.
+
+- [x] Ask whether a person is signing up or signing in as a tenant or landlord, route to the matching dashboard, and add bottom-of-dashboard logout controls.

@@ -43,6 +43,13 @@
       "when": 1798244109485,
       "tag": "0005_bind_photographs_and_role_state",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798469163378,
+      "tag": "0006_allow_landlord_self_registration",
+      "breakpoints": true
     }
   ]
 }

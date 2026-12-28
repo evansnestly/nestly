@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { DashboardLinks } from "@/components/management/dashboard-links";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,9 @@ export function DashboardShell({
           })}
         </nav>
         <div className="py-8">{children}</div>
+        <div className="mt-10 flex justify-end border-t border-border pt-6">
+          <SignOutButton />
+        </div>
       </main>
       <SiteFooter />
     </div>
