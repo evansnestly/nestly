@@ -6,7 +6,6 @@ export const Route = createFileRoute("/_authenticated/landlord-dashboard")({
   validateSearch: z.object({
     tab: z.string().optional(),
     page: z.number().optional(),
-    status: z.string().optional(),
   }),
   beforeLoad: async () => {
     const roles = await getMyRoles();

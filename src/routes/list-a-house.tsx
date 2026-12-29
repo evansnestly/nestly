@@ -38,8 +38,8 @@ function ListAHousePage() {
         </div>
         <h2 className="mt-6 text-3xl font-extrabold tracking-tight">Your landlord workspace</h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
-          Submit properties for review, add approved photographs and manage enquiries in one secure
-          workspace. Landlord access must be granted to your account first.
+          Publish properties, add photographs and manage enquiries in one secure workspace. Landlord
+          access must be granted to your account first.
         </p>
         <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-bold text-muted-foreground">
           <Clock3 className="size-4 text-primary" /> Role-based access required
