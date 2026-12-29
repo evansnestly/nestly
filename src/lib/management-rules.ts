@@ -12,6 +12,8 @@ export const propertySubmissionSchema = z.object({
   amenities: z.array(z.string().trim().min(1).max(80)).max(30),
   availability: z.enum(["available", "limited", "unavailable"]),
 });
+/** Listings go live as soon as a landlord saves them; no administrator approval. */
+export const liveListingState = { moderation_status: "approved", is_published: true } as const;
 export function canManageProperty(roles: string[], userId: string, ownerId: string | null) {
   return roles.includes("admin") || (roles.includes("landlord") && userId === ownerId);
 }

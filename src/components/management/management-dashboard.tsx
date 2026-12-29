@@ -41,17 +41,13 @@ export function ManagementDashboard({
   const client = useQueryClient();
   const page = Math.max(0, Math.floor(state.page ?? 0));
   const tab = state.tab ?? "overview";
-  const status = ["pending", "approved", "rejected", "inactive"].includes(state.status ?? "")
-    ? state.status
-    : undefined;
   const query = useQuery({
-    queryKey: ["management", user?.id, mode, page, status],
-    queryFn: () => fetchData({ data: { mode, page, ...(status ? { status } : {}) } }),
+    queryKey: ["management", user?.id, mode, page],
+    queryFn: () => fetchData({ data: { mode, page } }),
     enabled: !!user,
     retry: false,
   });
   const [editing, setEditing] = useState<Property | null>(null);
-  const moderate = useServerFn(actions.moderateProperty);
   const remove = useServerFn(actions.deleteManagedProperty);
   const enquiry = useServerFn(actions.updateManagedEnquiry);
   const refresh = async () => {
@@ -63,15 +59,11 @@ export function ManagementDashboard({
   };
   const mutation = useMutation({
     mutationFn: async (a: {
-      kind: "moderate" | "delete" | "enquiry";
+      kind: "delete" | "enquiry";
       id: string;
       status?: string;
     }) => {
       if (a.kind === "delete") return remove({ data: { id: a.id } });
-      if (a.kind === "moderate")
-        return moderate({
-          data: { id: a.id, status: a.status as "approved" | "rejected" | "inactive" },
-        });
       return enquiry({
         data: { id: a.id, status: a.status as "reviewing" | "responded" | "closed" },
       });
@@ -149,7 +141,7 @@ export function ManagementDashboard({
               <>
                 {tab === "overview" && (
                   <>
-                    <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mb-6 grid gap-4 sm:grid-cols-2">
                       {Object.entries(query.data.stats).map(([name, value]) => (
                         <div key={name} className="rounded-3xl border border-border bg-card p-6">
                           <p className="capitalize text-muted-foreground">{name}</p>
@@ -159,8 +151,8 @@ export function ManagementDashboard({
                     </div>
                     <DashboardSection title="Platform activity">
                       <p className="text-muted-foreground">
-                        {query.data.enquiryTotal} enquiries. Listing totals above come from current
-                        records.
+                        Totals above come from current records. Properties appear publicly as soon
+                        as they are saved.
                       </p>
                       <Button
                         className="mt-5 rounded-full"
@@ -185,22 +177,8 @@ export function ManagementDashboard({
                 )}
                 {tab === "properties" && !editing && (
                   <>
-                    <div className="mb-6 max-w-xs">
-                      <Choice
-                        label="Listing status"
-                        value={status ?? "all"}
-                        options={["all", "pending", "approved", "rejected", "inactive"]}
-                        onChange={(value) =>
-                          onState({
-                            ...state,
-                            status: value === "all" ? undefined : value,
-                            page: 0,
-                          })
-                        }
-                      />
-                    </div>
                     {!query.data.properties.length ? (
-                      <Empty text="No properties submitted yet." />
+                      <Empty text="No properties added yet." />
                     ) : (
                       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {query.data.properties.map((p) => (
@@ -211,7 +189,7 @@ export function ManagementDashboard({
                             <PropertyArt property={p} />
                             <div className="p-5">
                               <p className="text-xs font-bold uppercase text-primary">
-                                {p.moderation_status} · {p.availability}
+                                {p.availability}
                               </p>
                               <h2 className="mt-2 text-xl font-extrabold">{p.title}</h2>
                               <p className="mt-2 text-sm text-muted-foreground">
@@ -252,23 +230,6 @@ export function ManagementDashboard({
                                 >
                                   Delete listing
                                 </Button>
-                                {mode === "admin" &&
-                                  ["approved", "rejected", "inactive"].map((s) => (
-                                    <Button
-                                      key={s}
-                                      disabled={mutation.isPending}
-                                      variant="outline"
-                                      onClick={() =>
-                                        mutation.mutate({ kind: "moderate", id: p.id, status: s })
-                                      }
-                                    >
-                                      {s === "approved"
-                                        ? "Approve"
-                                        : s === "rejected"
-                                          ? "Reject"
-                                          : "Deactivate"}
-                                    </Button>
-                                  ))}
                               </div>
                             </div>
                           </article>
@@ -488,7 +449,7 @@ function PropertyEditor({
       }
     },
     onSuccess: async () => {
-      toast.success("Property saved for review.");
+      toast.success("Property saved. It is now live.");
       await onSaved();
     },
     onError: (e) => toast.error(e.message),
@@ -496,7 +457,7 @@ function PropertyEditor({
   return (
     <DashboardSection title={property ? "Edit property" : "Add property"}>
       <p className="mb-5 text-sm text-muted-foreground">
-        Changes and photographs are submitted for administrator review before appearing publicly.
+        Your property and photographs appear publicly as soon as you save.
       </p>
       <form
         onSubmit={(e) => {
@@ -626,7 +587,7 @@ function PropertyEditor({
           </p>
         )}
         <Button type="submit" disabled={mutation.isPending} className="w-fit rounded-full">
-          {mutation.isPending ? "Saving…" : "Save property for review"}
+          {mutation.isPending ? "Saving…" : "Save property"}
         </Button>
       </form>
     </DashboardSection>

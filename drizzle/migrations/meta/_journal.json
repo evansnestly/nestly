@@ -57,6 +57,13 @@
       "when": 1798497954765,
       "tag": "0007_validate_account_recovery_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798543706732,
+      "tag": "0008_remove_listing_approval",
+      "breakpoints": true
     }
   ]
 }

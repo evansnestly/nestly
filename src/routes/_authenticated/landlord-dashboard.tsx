@@ -18,12 +18,12 @@ export const Route = createFileRoute("/_authenticated/landlord-dashboard")({
       { title: "Landlord dashboard — NESTLY" },
       {
         name: "description",
-        content: "Private property submissions, photos and tenant enquiries.",
+        content: "Private property listings, photos and tenant enquiries.",
       },
       { property: "og:title", content: "Landlord dashboard — NESTLY" },
       {
         property: "og:description",
-        content: "Private property submissions, photos and tenant enquiries.",
+        content: "Private property listings, photos and tenant enquiries.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

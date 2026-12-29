@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Management modules
-- Keep landlord/admin operations in management server functions, validating the caller's protected roles before every action; database policies enforce ownership and moderation independently.
-- Keep photo objects private and sign public photos only for approved, published properties; listing photo paths must bind to their property and owner.
+- Keep landlord/admin operations in management server functions, validating the caller's protected roles before every action; database policies enforce ownership independently.
+- Keep photo objects private and sign public photos only for published, non-demo properties; listing photo paths must bind to their property and owner.

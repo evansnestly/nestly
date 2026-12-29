@@ -51,7 +51,7 @@ function ListAHousePage() {
         <h2 className="mt-6 text-3xl font-extrabold">Landlord access</h2>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
           Create or sign in to a landlord account to submit genuine accommodation details and
-          photographs. Listings and changes are reviewed before publication.
+          photographs. Listings appear publicly as soon as you save them.
         </p>
         <div className="mt-8">
           {loading || (user && roles.isPending) ? (

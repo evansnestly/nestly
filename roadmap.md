@@ -12,7 +12,8 @@ Only genuine stored listings are allowed; no sample data or new database structu
 
 - [ ] Add secure roles, listing ownership/moderation, plots and genuine photo storage.
 - [ ] Build landlord property and photo management with consent-limited enquiries.
-- [ ] Build administrator listing approval, plot/user/access/enquiry management and real statistics.
+- [x] Listings go live on save; no administrator approval or pending/approved/rejected/inactive statuses.
+- [ ] Build administrator plot/user/access/enquiry management and real statistics.
 - [ ] Test role isolation and dashboard operations, then commit for the existing GitHub sync.
 - [ ] Assign the owner's administrator role after their registered email is confirmed.
 

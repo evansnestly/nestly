@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canEnterManagement,
   canManageProperty,
+  liveListingState,
   propertySubmissionSchema,
 } from "@/lib/management-rules";
 
@@ -24,6 +25,9 @@ describe("management permissions", () => {
   it("allows administrators to manage every landlord's records", () => {
     expect(canManageProperty(["admin"], "admin", "owner-a")).toBe(true);
     expect(canManageProperty(["admin"], "admin", "owner-b")).toBe(true);
+  });
+  it("publishes a landlord's property immediately without administrator approval", () => {
+    expect(liveListingState).toEqual({ moderation_status: "approved", is_published: true });
   });
   it("requires real property details with positive rent and nonnegative deposits", () => {
     const submission = {

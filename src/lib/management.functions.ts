@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { propertySubmissionSchema, canManageProperty } from "./management-rules";
+import { propertySubmissionSchema, canManageProperty, liveListingState } from "./management-rules";
 const modeSchema = z.enum(["landlord", "admin"]);
 const idSchema = z.object({ id: z.string().uuid() });
 
@@ -23,9 +23,7 @@ export const requestLandlordAccess = createServerFn({ method: "POST" })
 export const getManagementData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z
-      .object({ mode: modeSchema, page: z.number().int().min(0), status: z.string().optional() })
-      .parse(d),
+    z.object({ mode: modeSchema, page: z.number().int().min(0) }).parse(d),
   )
   .handler(async ({ context, data }) => {
     const { requireManagement } = await import("./management.server");
@@ -39,7 +37,6 @@ export const getManagementData = createServerFn({ method: "GET" })
       .order("id")
       .range(start, start + 19);
     if (ownOnly) properties = properties.eq("owner_id", context.userId);
-    if (data.status) properties = properties.eq("moderation_status", data.status);
     let enquiryQuery = context.supabase
       .from("enquiries")
       .select("*, property:properties!inner(title, owner_id)", { count: "exact" })
@@ -52,17 +49,7 @@ export const getManagementData = createServerFn({ method: "GET" })
       enquiryQuery,
       context.supabase.from("plots").select("*").order("name").limit(100),
     ]);
-    const [pending, approved, rejected, inactive] = await Promise.all(
-      ["pending", "approved", "rejected", "inactive"].map((status) => {
-        let query = context.supabase
-          .from("properties")
-          .select("id", { count: "exact", head: true })
-          .eq("moderation_status", status);
-        if (ownOnly) query = query.eq("owner_id", context.userId);
-        return query;
-      }),
-    );
-    if ([homes, enquiries, plots, pending, approved, rejected, inactive].some((r) => r?.error))
+    if ([homes, enquiries, plots].some((r) => r.error))
       throw new Error("Dashboard information could not be loaded.");
     const { withPropertyPhotos } = await import("./property-photos.server");
     const photoHomes = await withPropertyPhotos(context.supabase, homes.data ?? []);
@@ -79,10 +66,8 @@ export const getManagementData = createServerFn({ method: "GET" })
       enquiryTotal: enquiries.count ?? 0,
       plots: plots.data ?? [],
       stats: {
-        pending: pending?.count ?? 0,
-        approved: approved?.count ?? 0,
-        rejected: rejected?.count ?? 0,
-        inactive: inactive?.count ?? 0,
+        properties: homes.count ?? 0,
+        enquiries: enquiries.count ?? 0,
       },
     };
   });
@@ -95,8 +80,7 @@ export const saveManagedProperty = createServerFn({ method: "POST" })
     const { id, ...fields } = data;
     const row = {
       ...fields,
-      moderation_status: "pending",
-      is_published: false,
+      ...liveListingState,
       is_demo: false,
       updated_at: new Date().toISOString(),
     };
@@ -131,23 +115,6 @@ export const saveManagedProperty = createServerFn({ method: "POST" })
       .single();
     if (result.error) throw new Error("Your property could not be submitted.");
     return result.data;
-  });
-export const moderateProperty = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    idSchema.extend({ status: z.enum(["approved", "rejected", "inactive", "pending"]) }).parse(d),
-  )
-  .handler(async ({ context, data }) => {
-    const { requireManagement } = await import("./management.server");
-    await requireManagement(context.supabase, context.userId, "admin");
-    const { error } = await context.supabase
-      .from("properties")
-      .update({ moderation_status: data.status, is_published: data.status === "approved" })
-      .eq("id", data.id)
-      .select("id")
-      .single();
-    if (error) throw new Error("The listing decision could not be saved.");
-    return { ok: true };
   });
 export const deleteManagedProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -235,13 +202,13 @@ export const removePropertyPhoto = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .single();
     if (image.error) throw new Error("This photograph is not available.");
-    // RLS requires ownership of a pending property or administrator permission.
+    // RLS requires ownership of the property or administrator permission.
     if (image.data.storage_path) {
       const removed = await context.supabase.storage
         .from("property-photos")
         .remove([image.data.storage_path]);
       if (removed.error || !removed.data.length)
-        throw new Error("Save the listing for review before changing its photographs.");
+        throw new Error("This photograph could not be removed.");
     }
     const { error } = await context.supabase
       .from("property_images")
