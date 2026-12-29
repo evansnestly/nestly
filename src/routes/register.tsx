@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { requestLandlordAccess } from "@/lib/management.functions";
 import { normalizePhone } from "@/lib/format";
 import { AuthLayout } from "@/components/auth/auth-layout";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,6 +59,26 @@ function RegisterPage() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  const signUpWithGoogle = async () => {
+    if (!accountType) {
+      setError("Choose Tenant or Landlord before continuing with Google.");
+      return;
+    }
+    setError("");
+    setPending(true);
+    const callback = new URL("/login", window.location.origin);
+    callback.searchParams.set("oauth", "google");
+    callback.searchParams.set("accountType", accountType);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callback.toString() },
+    });
+    if (oauthError) {
+      setPending(false);
+      setError(oauthError.message);
+    }
+  };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -250,6 +271,7 @@ function RegisterPage() {
           {pending ? "Creating account..." : "Create account"}
           <ArrowRight />
         </Button>
+        <GoogleSignInButton onClick={signUpWithGoogle} disabled={pending} />
         <p className="text-center text-xs leading-5 text-muted-foreground">
           By creating an account, you agree to NESTLY’s{" "}
           <Link to="/privacy" className="text-primary underline">

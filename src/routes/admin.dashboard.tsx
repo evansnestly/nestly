@@ -12,7 +12,6 @@ const searchSchema = z.object({
   propertiesPage: z.number().optional(),
   enquiriesPage: z.number().optional(),
   usersPage: z.number().optional(),
-  status: z.string().optional(),
 });
 
 export const Route = createFileRoute("/admin/dashboard")({

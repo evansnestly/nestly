@@ -41,7 +41,7 @@ import { PhoneSection } from "@/routes/_authenticated/settings";
 
 type Mode = "admin" | "landlord";
 type MutationAction = {
-  kind: "moderate" | "delete" | "enquiry" | "availability";
+  kind: "delete" | "enquiry" | "availability";
   id: string;
   status?: string;
 };
@@ -51,7 +51,6 @@ type State = {
   propertiesPage?: number | undefined;
   enquiriesPage?: number | undefined;
   usersPage?: number | undefined;
-  status?: string | undefined;
 };
 type ManagementData = {
   properties: Property[];
@@ -67,7 +66,6 @@ type ManagementData = {
   enquiryTotal: number;
   plots: { id: string; name: string }[];
   profile: Pick<Profile, "full_name" | "phone"> | null;
-  stats: Record<string, number>;
 };
 const amenityOptions = [
   "Wi-Fi",
@@ -95,20 +93,13 @@ export function ManagementDashboard({
   const propertiesPage = Math.max(0, Math.floor(state.propertiesPage ?? legacyPage));
   const enquiriesPage = Math.max(0, Math.floor(state.enquiriesPage ?? legacyPage));
   const usersPage = Math.max(0, Math.floor(state.usersPage ?? legacyPage));
-  const status = ["pending", "approved", "rejected", "inactive"].includes(state.status ?? "")
-    ? state.status
-    : undefined;
   const query = useQuery({
-    queryKey: ["management", user?.id, mode, propertiesPage, enquiriesPage, status],
-    queryFn: () =>
-      fetchData({
-        data: { mode, propertiesPage, enquiriesPage, ...(status ? { status } : {}) },
-      }),
+    queryKey: ["management", user?.id, mode, propertiesPage, enquiriesPage],
+    queryFn: () => fetchData({ data: { mode, propertiesPage, enquiriesPage } }),
     enabled: !!user,
     retry: false,
   });
   const [editing, setEditing] = useState<Property | null>(null);
-  const moderate = useServerFn(actions.moderateProperty);
   const setAvailability = useServerFn(actions.updateManagedAvailability);
   const remove = useServerFn(actions.deleteManagedProperty);
   const enquiry = useServerFn(actions.updateManagedEnquiry);
@@ -122,10 +113,6 @@ export function ManagementDashboard({
   const mutation = useMutation({
     mutationFn: async (a: MutationAction) => {
       if (a.kind === "delete") return remove({ data: { id: a.id } });
-      if (a.kind === "moderate")
-        return moderate({
-          data: { id: a.id, status: a.status as "approved" | "rejected" | "inactive" },
-        });
       if (a.kind === "availability")
         return setAvailability({
           data: { id: a.id, availability: a.status as "available" | "limited" | "unavailable" },
@@ -135,11 +122,7 @@ export function ManagementDashboard({
       });
     },
     onSuccess: async (_result, action) => {
-      toast.success(
-        action.kind === "availability"
-          ? "Availability updated. This listing is pending administrator review."
-          : "Changes saved.",
-      );
+      toast.success(action.kind === "availability" ? "Availability updated." : "Changes saved.");
       await refresh();
     },
     onError: (e) => toast.error(e.message),
@@ -235,7 +218,11 @@ export function ManagementDashboard({
               <>
                 <section id="overview" className="scroll-mt-24">
                   <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {Object.entries(query.data.stats).map(([name, value]) => (
+                    {[
+                      ["properties", query.data.total],
+                      ["enquiries", query.data.enquiryTotal],
+                      ["plots", query.data.plots.length],
+                    ].map(([name, value]) => (
                       <div key={name} className="rounded-3xl border border-border bg-card p-6">
                         <p className="capitalize text-muted-foreground">{name}</p>
                         <p className="mt-3 text-3xl font-extrabold">{value}</p>
@@ -262,6 +249,7 @@ export function ManagementDashboard({
                         key={editing.id}
                         property={editing}
                         plots={query.data.plots}
+                        photoOnly
                         onSaved={async () => {
                           setEditing(null);
                           await refresh();
@@ -270,21 +258,6 @@ export function ManagementDashboard({
                       />
                     ) : (
                       <>
-                        <div className="mb-6 max-w-xs">
-                          <Choice
-                            label="Listing status"
-                            value={status ?? "all"}
-                            options={["all", "pending", "approved", "rejected", "inactive"]}
-                            onChange={(value) =>
-                              onState({
-                                ...state,
-                                status: value === "all" ? undefined : value,
-                                page: undefined,
-                                propertiesPage: 0,
-                              })
-                            }
-                          />
-                        </div>
                         {!query.data.properties.length ? (
                           <Empty text="No properties submitted yet." />
                         ) : (
@@ -297,7 +270,8 @@ export function ManagementDashboard({
                                 <PropertyArt property={p} />
                                 <div className="p-5">
                                   <p className="text-xs font-bold uppercase text-primary">
-                                    {p.moderation_status} · {p.availability}
+                                    {p.is_published ? "Live on NESTLY" : "Not published"} ·{" "}
+                                    {p.availability}
                                   </p>
                                   <h2 className="mt-2 text-xl font-extrabold">{p.title}</h2>
                                   <p className="mt-2 text-sm text-muted-foreground">
@@ -322,7 +296,7 @@ export function ManagementDashboard({
                                   </p>
                                   <div className="mt-5 flex flex-wrap gap-2">
                                     <Button variant="outline" onClick={() => setEditing(p)}>
-                                      Edit property
+                                      Manage photos
                                     </Button>
                                     <Button
                                       disabled={mutation.isPending}
@@ -338,27 +312,6 @@ export function ManagementDashboard({
                                     >
                                       Delete listing
                                     </Button>
-                                    {mode === "admin" &&
-                                      ["approved", "rejected", "inactive"].map((s) => (
-                                        <Button
-                                          key={s}
-                                          disabled={mutation.isPending}
-                                          variant="outline"
-                                          onClick={() =>
-                                            mutation.mutate({
-                                              kind: "moderate",
-                                              id: p.id,
-                                              status: s,
-                                            })
-                                          }
-                                        >
-                                          {s === "approved"
-                                            ? "Approve"
-                                            : s === "rejected"
-                                              ? "Reject"
-                                              : "Deactivate"}
-                                        </Button>
-                                      ))}
                                   </div>
                                 </div>
                               </article>
@@ -374,19 +327,6 @@ export function ManagementDashboard({
                     )}
                   </DashboardSection>
                 </section>
-                {mode === "landlord" && (
-                  <section id="add-property" className="scroll-mt-24">
-                    <PropertyEditor
-                      key="new-property"
-                      property={null}
-                      plots={query.data.plots}
-                      onSaved={async () => {
-                        await refresh();
-                        scrollToSection("properties");
-                      }}
-                    />
-                  </section>
-                )}
                 <section id="enquiries" className="scroll-mt-24">
                   <DashboardSection title="Enquiries">
                     <>
@@ -618,7 +558,7 @@ function LandlordWorkspace({
                                 </p>
                               </div>
                               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold capitalize">
-                                {property.moderation_status}
+                                {property.is_published ? "Live on NESTLY" : "Not published"}
                               </span>
                             </div>
                           ))}
@@ -684,10 +624,7 @@ function LandlordWorkspace({
                     ) : data.properties.length ? (
                       <div className="grid gap-6 md:grid-cols-2">
                         {data.properties.map((property) => {
-                          const publicListing =
-                            property.moderation_status === "approved" &&
-                            property.is_published &&
-                            !property.is_demo;
+                          const publicListing = property.is_published && !property.is_demo;
                           return (
                             <article
                               key={property.id}
@@ -696,9 +633,6 @@ function LandlordWorkspace({
                               <PropertyArt property={property} />
                               <div className="grid gap-3 p-5">
                                 <div className="flex flex-wrap gap-2">
-                                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold capitalize">
-                                    {property.moderation_status}
-                                  </span>
                                   <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold capitalize">
                                     {property.availability}
                                   </span>
@@ -771,7 +705,7 @@ function LandlordWorkspace({
                                       disabled
                                       className="rounded-full"
                                     >
-                                      Awaiting approval
+                                      Not published
                                     </Button>
                                   )}
                                   <Button
@@ -1085,10 +1019,12 @@ function Choice({
 function PropertyEditor({
   property,
   plots,
+  photoOnly = false,
   onSaved,
 }: {
   property: Property | null;
   plots: { id: string; name: string }[];
+  photoOnly?: boolean;
   onSaved: () => Promise<void>;
 }) {
   const [title, setTitle] = useState(property?.title ?? "");
@@ -1135,39 +1071,44 @@ function PropertyEditor({
         throw new Error("Use JPEG, PNG or WebP photos, up to 10 MB each.");
       if ((property?.property_images?.length ?? 0) - removed.length + files.length > 12)
         throw new Error("Use up to 12 photos per property.");
-      const result = await save({
-        data: {
-          ...(savedId ? { id: savedId } : {}),
-          title,
-          description,
-          city,
-          neighborhood: area,
-          accommodation_type: type as "Studio",
-          monthly_rent_kes: Number(rent),
-          deposit_kes: Number(deposit),
-          plot_id: plot === "none" ? null : plot,
-          amenities: [
-            ...amenities,
-            ...otherAmenities
-              .split(",")
-              .map((a) => a.trim())
-              .filter(Boolean),
-          ],
-          availability: availability as "available",
-        },
-      });
-      setSavedId(result.id);
+      let propertyId = savedId;
+      if (!photoOnly) {
+        const result = await save({
+          data: {
+            ...(savedId ? { id: savedId } : {}),
+            title,
+            description,
+            city,
+            neighborhood: area,
+            accommodation_type: type as "Studio",
+            monthly_rent_kes: Number(rent),
+            deposit_kes: Number(deposit),
+            plot_id: plot === "none" ? null : plot,
+            amenities: [
+              ...amenities,
+              ...otherAmenities
+                .split(",")
+                .map((a) => a.trim())
+                .filter(Boolean),
+            ],
+            availability: availability as "available",
+          },
+        });
+        propertyId = result.id;
+        setSavedId(result.id);
+      }
+      if (!propertyId) throw new Error("Save the property before managing its photographs.");
       for (const id of removed) await removePhoto({ data: { id } });
       setRemoved([]);
       for (const file of files) {
-        const path = `${property?.owner_id ?? user.id}/${result.id}/${crypto.randomUUID()}.${file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp"}`;
+        const path = `${property?.owner_id ?? user.id}/${propertyId}/${crypto.randomUUID()}.${file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp"}`;
         const upload = await supabase.storage
           .from("property-photos")
           .upload(path, file, { contentType: file.type });
         if (upload.error)
           throw new Error("Listing saved, but a photo upload failed. Please retry.");
         try {
-          await attach({ data: { propertyId: result.id, path, alt: title } });
+          await attach({ data: { propertyId, path, alt: title } });
         } catch (e) {
           await supabase.storage.from("property-photos").remove([path]);
           throw e;
@@ -1182,16 +1123,26 @@ function PropertyEditor({
       }
     },
     onSuccess: async () => {
-      toast.success("Property saved for review.");
+      toast.success(photoOnly ? "Property photographs updated." : "Property published on NESTLY.");
       await onSaved();
     },
     onError: (e) => toast.error(e.message),
   });
   return (
-    <DashboardSection title={property ? "Edit property" : "Add property"}>
-      <p className="mb-5 text-sm text-muted-foreground">
-        Changes and photographs are submitted for administrator review before appearing publicly.
-      </p>
+    <DashboardSection
+      title={
+        photoOnly
+          ? `Manage photos: ${property?.title ?? "Property"}`
+          : property
+            ? "Edit property"
+            : "Add property"
+      }
+    >
+      {!photoOnly && (
+        <p className="mb-5 text-sm text-muted-foreground">
+          Your property and photographs are published on NESTLY when you save.
+        </p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -1199,151 +1150,163 @@ function PropertyEditor({
         }}
         className="grid gap-5"
       >
-        <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
-          <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-            Property information
-          </legend>
-          <div>
-            <Label htmlFor="property-title">Property name</Label>
-            <Input
-              id="property-title"
-              required
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={160}
-              className="mt-2 rounded-2xl"
-            />
-          </div>
-          <Choice
-            label="Property type"
-            value={type}
-            options={["Studio", "Bedsitter", "One-bedroom", "Private room", "Shared room"]}
-            onChange={setType}
-          />
-          <div className="sm:col-span-2">
-            <Label htmlFor="property-description">Description</Label>
-            <Textarea
-              id="property-description"
-              required
-              minLength={10}
-              maxLength={5000}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              className="mt-2"
-            />
-          </div>
-        </fieldset>
-        <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
-          <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-            Pricing & availability
-          </legend>
-          {[
-            { id: "property-rent", label: "Monthly rent (KSh)", value: rent, set: setRent, min: 1 },
-            {
-              id: "property-deposit",
-              label: "Deposit (KSh)",
-              value: deposit,
-              set: setDeposit,
-              min: 0,
-            },
-          ].map((field) => (
-            <div key={field.id}>
-              <Label htmlFor={field.id}>{field.label}</Label>
-              <Input
-                id={field.id}
-                required
-                type="number"
-                min={field.min}
-                value={field.value}
-                onChange={(event) => field.set(event.target.value)}
-                className="mt-2 rounded-2xl"
-              />
-            </div>
-          ))}
-          <Choice
-            label="Availability"
-            value={availability}
-            options={["available", "limited", "unavailable"]}
-            onChange={setAvailability}
-          />
-        </fieldset>
-        <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
-          <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-            Location
-          </legend>
-          <div>
-            <Label htmlFor="property-city">Town or city</Label>
-            <Input
-              id="property-city"
-              required
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              maxLength={80}
-              className="mt-2 rounded-2xl"
-            />
-          </div>
-          <div>
-            <Label htmlFor="property-neighbourhood">Estate or neighbourhood</Label>
-            <Input
-              id="property-neighbourhood"
-              required
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              maxLength={120}
-              className="mt-2 rounded-2xl"
-            />
-          </div>
-          <div>
-            <Label htmlFor="property-plot">Plot information</Label>
-            <Select value={plot} onValueChange={setPlot}>
-              <SelectTrigger id="property-plot" className="mt-2 rounded-2xl">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">No plot assigned</SelectItem>
-                {plots.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <p className="rounded-2xl bg-secondary p-4 text-xs leading-5 text-muted-foreground sm:col-span-2">
-            County and map coordinates cannot be saved yet; the current properties table has no
-            fields for them. The saved location remains town/city and neighbourhood.
-          </p>
-        </fieldset>
-        <fieldset className="grid gap-4 rounded-2xl border border-border p-4">
-          <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
-            Amenities
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {amenityOptions.map((amenity) => (
-              <label key={amenity} className="flex items-center gap-3 text-sm">
-                <Checkbox
-                  checked={amenities.includes(amenity)}
-                  onCheckedChange={(checked) =>
-                    setAmenities((current) =>
-                      checked ? [...current, amenity] : current.filter((item) => item !== amenity),
-                    )
-                  }
+        {!photoOnly && (
+          <>
+            <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
+              <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Property information
+              </legend>
+              <div>
+                <Label htmlFor="property-title">Property name</Label>
+                <Input
+                  id="property-title"
+                  required
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  maxLength={160}
+                  className="mt-2 rounded-2xl"
                 />
-                {amenity}
-              </label>
-            ))}
-          </div>
-          <div>
-            <Label htmlFor="property-other-amenities">Other amenities</Label>
-            <Input
-              id="property-other-amenities"
-              value={otherAmenities}
-              onChange={(event) => setOtherAmenities(event.target.value)}
-              placeholder="Separate additional amenities with commas"
-              className="mt-2 rounded-2xl"
-            />
-          </div>
-        </fieldset>
+              </div>
+              <Choice
+                label="Property type"
+                value={type}
+                options={["Studio", "Bedsitter", "One-bedroom", "Private room", "Shared room"]}
+                onChange={setType}
+              />
+              <div className="sm:col-span-2">
+                <Label htmlFor="property-description">Description</Label>
+                <Textarea
+                  id="property-description"
+                  required
+                  minLength={10}
+                  maxLength={5000}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  className="mt-2"
+                />
+              </div>
+            </fieldset>
+            <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
+              <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Pricing & availability
+              </legend>
+              {[
+                {
+                  id: "property-rent",
+                  label: "Monthly rent (KSh)",
+                  value: rent,
+                  set: setRent,
+                  min: 1,
+                },
+                {
+                  id: "property-deposit",
+                  label: "Deposit (KSh)",
+                  value: deposit,
+                  set: setDeposit,
+                  min: 0,
+                },
+              ].map((field) => (
+                <div key={field.id}>
+                  <Label htmlFor={field.id}>{field.label}</Label>
+                  <Input
+                    id={field.id}
+                    required
+                    type="number"
+                    min={field.min}
+                    value={field.value}
+                    onChange={(event) => field.set(event.target.value)}
+                    className="mt-2 rounded-2xl"
+                  />
+                </div>
+              ))}
+              <Choice
+                label="Availability"
+                value={availability}
+                options={["available", "limited", "unavailable"]}
+                onChange={setAvailability}
+              />
+            </fieldset>
+            <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-2">
+              <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Location
+              </legend>
+              <div>
+                <Label htmlFor="property-city">Town or city</Label>
+                <Input
+                  id="property-city"
+                  required
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                  maxLength={80}
+                  className="mt-2 rounded-2xl"
+                />
+              </div>
+              <div>
+                <Label htmlFor="property-neighbourhood">Estate or neighbourhood</Label>
+                <Input
+                  id="property-neighbourhood"
+                  required
+                  value={area}
+                  onChange={(event) => setArea(event.target.value)}
+                  maxLength={120}
+                  className="mt-2 rounded-2xl"
+                />
+              </div>
+              <div>
+                <Label htmlFor="property-plot">Plot information</Label>
+                <Select value={plot} onValueChange={setPlot}>
+                  <SelectTrigger id="property-plot" className="mt-2 rounded-2xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No plot assigned</SelectItem>
+                    {plots.map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <p className="rounded-2xl bg-secondary p-4 text-xs leading-5 text-muted-foreground sm:col-span-2">
+                County and map coordinates cannot be saved yet; the current properties table has no
+                fields for them. The saved location remains town/city and neighbourhood.
+              </p>
+            </fieldset>
+            <fieldset className="grid gap-4 rounded-2xl border border-border p-4">
+              <legend className="px-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Amenities
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {amenityOptions.map((amenity) => (
+                  <label key={amenity} className="flex items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={amenities.includes(amenity)}
+                      onCheckedChange={(checked) =>
+                        setAmenities((current) =>
+                          checked
+                            ? [...current, amenity]
+                            : current.filter((item) => item !== amenity),
+                        )
+                      }
+                    />
+                    {amenity}
+                  </label>
+                ))}
+              </div>
+              <div>
+                <Label htmlFor="property-other-amenities">Other amenities</Label>
+                <Input
+                  id="property-other-amenities"
+                  value={otherAmenities}
+                  onChange={(event) => setOtherAmenities(event.target.value)}
+                  placeholder="Separate additional amenities with commas"
+                  className="mt-2 rounded-2xl"
+                />
+              </div>
+            </fieldset>
+          </>
+        )}
         {!!property?.property_images?.length && (
           <div className="grid gap-4 rounded-2xl border border-border p-4 sm:grid-cols-3">
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary sm:col-span-3">
@@ -1384,6 +1347,7 @@ function PropertyEditor({
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple
+            disabled={photoOnly && !property?.owner_id}
             onChange={(event) => {
               const incoming = Array.from(event.target.files ?? []);
               const unique = incoming.filter(
@@ -1418,6 +1382,11 @@ function PropertyEditor({
           <p className="mt-2 text-xs text-muted-foreground">
             Add or replace up to 12 JPEG, PNG or WebP photographs, 10 MB each.
           </p>
+          {photoOnly && !property?.owner_id && (
+            <p className="text-xs text-muted-foreground">
+              This property has no landlord owner, so new photographs cannot be added.
+            </p>
+          )}
           {previews.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-3">
               {previews.map(({ file, url }) => (
@@ -1452,7 +1421,7 @@ function PropertyEditor({
           </p>
         )}
         <Button type="submit" disabled={mutation.isPending} className="w-fit rounded-full">
-          {mutation.isPending ? "Saving…" : "Save property for review"}
+          {mutation.isPending ? "Saving…" : photoOnly ? "Save photographs" : "Publish property"}
         </Button>
       </form>
     </DashboardSection>
