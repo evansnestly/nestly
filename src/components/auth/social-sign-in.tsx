@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 
 export function SocialSignIn({
   redirectPath,
+  onStart,
   onComplete,
 }: {
+  onStart?: () => void;
   redirectPath?: string;
   onComplete?: () => Promise<void>;
 }) {
@@ -16,6 +18,7 @@ export function SocialSignIn({
   const signIn = async (provider: "google") => {
     setError("");
     setPending(provider);
+    onStart?.();
     try {
       const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: redirectPath

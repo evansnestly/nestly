@@ -11,7 +11,9 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { DashboardError, DashboardLoading } from "@/components/dashboard/dashboard-loading";
 import { Button } from "@/components/ui/button";
 
+import { requireTenantArea } from "@/lib/tenant-area";
 export const Route = createFileRoute("/_authenticated/notifications")({
+  beforeLoad: requireTenantArea,
   head: () => ({
     meta: [
       { title: "Notifications — NESTLY" },

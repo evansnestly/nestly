@@ -3,6 +3,7 @@ import { ArrowRight, KeyRound, UserRoundPlus } from "lucide-react";
 
 import { DashboardLinks } from "@/components/management/dashboard-links";
 import { useManagementRoles } from "@/hooks/use-management-roles";
+import { getRoleLanding } from "@/lib/account-landing";
 import { useAuth } from "@/lib/auth-context";
 import { InfoCard, InfoPage } from "@/components/layout/info-page";
 import { Button } from "@/components/ui/button";
@@ -40,13 +41,7 @@ function AccountPage() {
           <p>Continue to your account dashboard.</p>
           <DashboardLinks />
           <Button asChild className="mt-5 rounded-full">
-            <Link
-              to={
-                roles.includes("landlord") && !roles.includes("admin")
-                  ? "/landlord-dashboard"
-                  : "/dashboard"
-              }
-            >
+            <Link to={getRoleLanding(roles)}>
               Go to dashboard <ArrowRight />
             </Link>
           </Button>

@@ -6,9 +6,10 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
-import { getAccountLanding, type AccountType } from "@/lib/account-landing";
+import { getAccountLanding, getRoleLanding, type AccountType } from "@/lib/account-landing";
 import { useAuth } from "@/lib/auth-context";
 import { registerLandlordAccount } from "@/lib/account.functions";
+import { getMyRoles } from "@/lib/management.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,19 @@ function RegisterPage() {
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const oauthHandled = useRef(false);
+  const signupStarted = useRef(false);
+  const getRoles = useServerFn(getMyRoles);
+
+  // People who already have an account and are signed in go straight to their own dashboard.
+  useEffect(() => {
+    if (loading || !user || search.complete === 1 || signupStarted.current) return;
+    signupStarted.current = true;
+    void getRoles()
+      .then((roles) => navigate({ to: getRoleLanding(roles), replace: true }))
+      .catch(() => {
+        signupStarted.current = false;
+      });
+  }, [getRoles, loading, navigate, search.complete, user]);
 
   const finishSignup = useCallback(
     async (chosenType: AccountType) => {
@@ -98,6 +112,7 @@ function RegisterPage() {
       return;
     }
     setPending(true);
+    signupStarted.current = true;
     const { data, error: signUpError } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
@@ -114,6 +129,7 @@ function RegisterPage() {
       },
     });
     if (signUpError) {
+      signupStarted.current = false;
       setPending(false);
       setError(signUpError.message);
       return;
@@ -198,6 +214,9 @@ function RegisterPage() {
       </div>
       <SocialSignIn
         redirectPath={`/register?accountType=${accountType}&complete=1`}
+        onStart={() => {
+          signupStarted.current = true;
+        }}
         onComplete={() => finishSignup(accountType)}
       />
       <form onSubmit={submit} className="grid gap-4">

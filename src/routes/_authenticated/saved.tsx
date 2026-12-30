@@ -6,7 +6,9 @@ import { DashboardError, DashboardLoading } from "@/components/dashboard/dashboa
 import { PropertyCard } from "@/components/properties/property-card";
 import { EmptyProperties } from "@/components/properties/empty-properties";
 
+import { requireTenantArea } from "@/lib/tenant-area";
 export const Route = createFileRoute("/_authenticated/saved")({
+  beforeLoad: requireTenantArea,
   head: () => ({
     meta: [
       { title: "Saved homes — NESTLY" },

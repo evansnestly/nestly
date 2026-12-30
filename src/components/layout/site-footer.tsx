@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 
+import { useAuth } from "@/lib/auth-context";
 import { NestlyLogo } from "@/components/layout/nestly-logo";
 
 export function SiteFooter({ brandTagline }: { brandTagline?: string } = {}) {
+  const { user } = useAuth();
   return (
     <footer className="border-t border-border bg-violet-deep/30">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
@@ -41,12 +43,16 @@ export function SiteFooter({ brandTagline }: { brandTagline?: string } = {}) {
             Your account
           </p>
           <div className="mt-4 grid gap-3 text-sm text-muted-foreground">
-            <Link to="/login" className="hover:text-primary">
-              Sign in
-            </Link>
-            <Link to="/register" className="hover:text-primary">
-              Create account
-            </Link>
+            {!user && (
+              <>
+                <Link to="/login" className="hover:text-primary">
+                  Sign in
+                </Link>
+                <Link to="/register" className="hover:text-primary">
+                  Create account
+                </Link>
+              </>
+            )}
             <Link to="/privacy" className="hover:text-primary">
               Privacy Policy
             </Link>

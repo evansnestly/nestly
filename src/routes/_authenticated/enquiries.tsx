@@ -7,7 +7,9 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { DashboardError, DashboardLoading } from "@/components/dashboard/dashboard-loading";
 import { EmptyProperties } from "@/components/properties/empty-properties";
 
+import { requireTenantArea } from "@/lib/tenant-area";
 export const Route = createFileRoute("/_authenticated/enquiries")({
+  beforeLoad: requireTenantArea,
   head: () => ({
     meta: [
       { title: "Your enquiries — NESTLY" },

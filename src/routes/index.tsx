@@ -37,6 +37,8 @@ const accommodationTypes = [
   "Private room",
 ];
 
+import { getRoleLanding } from "@/lib/account-landing";
+import { useManagementRoles } from "@/hooks/use-management-roles";
 export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
@@ -62,14 +64,16 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const { loading, user } = useAuth();
   const navigate = Route.useNavigate();
+  const roles = useManagementRoles();
   const [location, setLocation] = useState("");
   const [type, setType] = useState("");
   const [minimumRent, setMinimumRent] = useState("");
   const [maximumRent, setMaximumRent] = useState("");
   const [searchError, setSearchError] = useState("");
   useEffect(() => {
-    if (!loading && user) void navigate({ to: "/dashboard", replace: true });
-  }, [loading, navigate, user]);
+    if (loading || !user || roles.isPending) return;
+    void navigate({ to: getRoleLanding(roles.data ?? []), replace: true });
+  }, [loading, navigate, roles.data, roles.isPending, user]);
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -127,14 +131,16 @@ function HomePage() {
                   Explore Accommodation <ArrowRight />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="rounded-full border-primary/40 bg-background/40 px-7"
-              >
-                <Link to="/account">Create Account / Login</Link>
-              </Button>
+              {!user && (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full border-primary/40 bg-background/40 px-7"
+                >
+                  <Link to="/account">Create Account / Login</Link>
+                </Button>
+              )}
             </div>
 
             <form
@@ -471,12 +477,16 @@ function HomePage() {
             <Button asChild variant="outline" className="rounded-full">
               <Link to="/list-a-house">List Your Property</Link>
             </Button>
-            <Button asChild variant="ghost" className="rounded-full">
-              <Link to="/login">Log In</Link>
-            </Button>
-            <Button asChild variant="ghost" className="rounded-full">
-              <Link to="/register">Create Account</Link>
-            </Button>
+            {!user && (
+              <>
+                <Button asChild variant="ghost" className="rounded-full">
+                  <Link to="/login">Log In</Link>
+                </Button>
+                <Button asChild variant="ghost" className="rounded-full">
+                  <Link to="/register">Create Account</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </section>
