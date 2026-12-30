@@ -100,7 +100,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <SheetTitle>
                 <NestlyLogo />
               </SheetTitle>
-              <SheetDescription>Find a home that fits student life.</SheetDescription>
+              <SheetDescription>Find a home that fits tenant life.</SheetDescription>
             </SheetHeader>
             <nav className="mt-6 grid gap-2" aria-label="Mobile navigation">
               {links.map((link) => (

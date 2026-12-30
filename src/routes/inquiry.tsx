@@ -22,7 +22,7 @@ function InquiryPage() {
     <InfoPage
       eyebrow="send inquiry"
       title="A direct way to ask about accommodation."
-      description="NESTLY is preparing an inquiry form for students and visitors. Submissions will be connected to the appropriate property and authorised staff when the secure inquiry service is available."
+      description="NESTLY is preparing an inquiry form for tenants and visitors. Submissions will be connected to the appropriate property and authorised staff when the secure inquiry service is available."
     >
       <div className="rounded-3xl border border-border bg-card p-8 sm:p-10">
         <div className="grid size-12 place-items-center rounded-2xl bg-primary/15 text-primary">

@@ -4,9 +4,9 @@ import { InfoCard, InfoPage } from "@/components/layout/info-page";
 export const Route = createFileRoute("/terms")({
   head: () => ({ meta: [
     { title: "Terms and Conditions — NESTLY" },
-    { name: "description", content: "Using NESTLY student accommodation and private enquiries." },
+    { name: "description", content: "Using NESTLY tenant accommodation and private enquiries." },
     { property: "og:title", content: "Terms and Conditions — NESTLY" },
-    { property: "og:description", content: "Using NESTLY student accommodation and private enquiries." },
+    { property: "og:description", content: "Using NESTLY tenant accommodation and private enquiries." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),

@@ -64,7 +64,7 @@ function DashboardContent() {
         <p className="font-accent text-4xl text-primary">welcome back</p>
         <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Hi, {name}.</h2>
         <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-          Your searches, saved homes and enquiries are private to your student account.
+          Your searches, saved homes and enquiries are private to your tenant account.
         </p>
       </div>
 

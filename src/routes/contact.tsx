@@ -57,7 +57,7 @@ function ContactPage() {
         </InfoCard>
         <InfoCard title="Privacy questions">
           <ShieldCheck className="mb-3 size-6 text-primary" />
-          <p>Read how NESTLY handles student data, contact sharing and deletion requests.</p>
+          <p>Read how NESTLY handles tenant data, contact sharing and deletion requests.</p>
           <Button asChild variant="outline" className="mt-5 rounded-full">
             <Link to="/privacy">
               Read privacy notice <ArrowRight />

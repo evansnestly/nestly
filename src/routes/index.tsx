@@ -45,12 +45,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Discover student accommodation that suits your lifestyle, location and budget across Kenya.",
+          "Discover tenant accommodation that suits your lifestyle, location and budget across Kenya.",
       },
       { property: "og:title", content: "NESTLY — Find your space. Find your home." },
       {
         property: "og:description",
-        content: "Find student accommodation that fits your lifestyle, location and budget.",
+        content: "Find tenant accommodation that fits your lifestyle, location and budget.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -109,7 +109,7 @@ function HomePage() {
           <div className="py-8 lg:py-12">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/15 bg-primary-foreground/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground/80">
               <Sparkles className="size-4 text-primary" />
-              Student accommodation, made clearer
+              Tenant accommodation, made clearer
             </p>
             <p className="mt-7 text-sm font-bold tracking-wide text-primary sm:text-base">
               Find your space. Find your home.
@@ -118,7 +118,7 @@ function HomePage() {
               Find a place you&apos;ll love calling home.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Discover student accommodation that suits your lifestyle, location and budget. Your
+              Discover tenant accommodation that suits your lifestyle, location and budget. Your
               next home is just a search away.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ function HomePage() {
               onSubmit={submitSearch}
               className="glass-panel mt-8 rounded-3xl p-4 sm:p-5"
               role="search"
-              aria-label="Search student accommodation"
+              aria-label="Search tenant accommodation"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -237,7 +237,7 @@ function HomePage() {
                 <Check className="size-3.5 text-primary" /> Real property listings
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-3.5 text-primary" /> Private student enquiries
+                <Check className="size-3.5 text-primary" /> Private tenant enquiries
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="size-3.5 text-primary" /> Built for Kenya
@@ -258,7 +258,7 @@ function HomePage() {
                   Better connections start here
                 </p>
                 <h2 className="mt-3 max-w-sm text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                  A place for students and the people who house them.
+                  A place for tenants and the people who house them.
                 </h2>
                 <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">
                   Discover genuine accommodation, compare clear details and make thoughtful
@@ -266,7 +266,7 @@ function HomePage() {
                 </p>
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-background/35 p-4">
-                    <p className="text-sm font-extrabold">For students</p>
+                    <p className="text-sm font-extrabold">For tenants</p>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
                       Explore options that fit your life and budget.
                     </p>
@@ -274,7 +274,7 @@ function HomePage() {
                   <div className="rounded-2xl border border-white/10 bg-background/35 p-4">
                     <p className="text-sm font-extrabold">For landlords</p>
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      Connect with students looking for a home.
+                      Connect with tenants looking for a home.
                     </p>
                   </div>
                 </div>
@@ -295,7 +295,7 @@ function HomePage() {
             </h2>
           </div>
           <p className="max-w-2xl text-base leading-8 text-muted-foreground">
-            NESTLY brings students searching for accommodation together with landlords who have
+            NESTLY brings tenants searching for accommodation together with landlords who have
             spaces to offer. We make it easier to discover genuine property listings, understand
             rental details and take the next step with confidence.
           </p>
@@ -303,13 +303,13 @@ function HomePage() {
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           <Feature
             icon={<Search />}
-            title="For students"
+            title="For tenants"
             text="Discover suitable accommodation by location, type and budget, then compare the details that matter before making an inquiry."
           />
           <Feature
             icon={<Building2 />}
             title="For landlords"
-            text="Give your accommodation visibility with students looking for housing and connect with them through property inquiries."
+            text="Give your accommodation visibility with tenants looking for housing and connect with them through property inquiries."
           />
         </div>
       </section>
@@ -329,7 +329,7 @@ function HomePage() {
               number="01"
               icon={<Search />}
               title="Explore"
-              text="Browse available student accommodation in the places you want to live."
+              text="Browse available tenant accommodation in the places you want to live."
             />
             <Step
               number="02"
@@ -351,13 +351,13 @@ function HomePage() {
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-primary">
-              Why Students Choose NESTLY
+              Why Tenants Choose NESTLY
             </p>
             <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.05em] sm:text-5xl">
               Find your next home with confidence.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-muted-foreground">
-              A clearer student accommodation search, with the information you need to make your
+              A clearer tenant accommodation search, with the information you need to make your
               next move.
             </p>
           </div>
@@ -393,19 +393,19 @@ function HomePage() {
               Why Landlords Should Join NESTLY
             </p>
             <h2 className="mt-3 text-4xl font-extrabold tracking-[-0.05em] sm:text-5xl">
-              Connect your property with students looking for a home.
+              Connect your property with tenants looking for a home.
             </h2>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Feature
               icon={<Sparkles />}
               title="Greater visibility"
-              text="Help more students discover your accommodation through the NESTLY marketplace."
+              text="Help more tenants discover your accommodation through the NESTLY marketplace."
             />
             <Feature
               icon={<Search />}
-              title="Reach student seekers"
-              text="Put your property in front of students searching by location and budget."
+              title="Reach tenants"
+              text="Put your property in front of tenants searching by location and budget."
             />
             <Feature
               icon={<Building2 />}
@@ -414,8 +414,8 @@ function HomePage() {
             />
             <Feature
               icon={<MessageCircle />}
-              title="Student enquiries"
-              text="Give students a platform to ask about your accommodation."
+              title="Tenant enquiries"
+              text="Give tenants a platform to ask about your accommodation."
             />
           </div>
         </div>
@@ -430,10 +430,10 @@ function HomePage() {
                 For landlords
               </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl">
-                Have a place students can call home?
+                Have a place tenants can call home?
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">
-                List your accommodation on NESTLY and help students find a place that fits.
+                List your accommodation on NESTLY and help tenants find a place that fits.
               </p>
             </div>
             <Button asChild size="lg" className="w-fit shrink-0 rounded-full px-7">

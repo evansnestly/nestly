@@ -7,12 +7,12 @@ export const Route = createFileRoute("/about")({
       { title: "About NESTLY" },
       {
         name: "description",
-        content: "NESTLY is building a clearer, more private student housing experience for Kenya.",
+        content: "NESTLY is building a clearer, more private tenant housing experience for Kenya.",
       },
       { property: "og:title", content: "About NESTLY" },
       {
         property: "og:description",
-        content: "NESTLY is building a clearer, more private student housing experience for Kenya.",
+        content: "NESTLY is building a clearer, more private tenant housing experience for Kenya.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,8 +25,8 @@ function AboutPage() {
   return (
     <InfoPage
       eyebrow="why NESTLY"
-      title="A better beginning for student living."
-      description="NESTLY is a Kenyan student accommodation marketplace built around clear discovery, useful details and respect for student privacy."
+      title="A better beginning for tenant living."
+      description="NESTLY is a Kenyan tenant accommodation marketplace built around clear discovery, useful details and respect for tenant privacy."
     >
       <div className="grid gap-5 md:grid-cols-3">
         <InfoCard title="Clear from the start">
@@ -43,7 +43,7 @@ function AboutPage() {
         </InfoCard>
         <InfoCard title="Built to grow">
           <p>
-            This phase focuses on students. Landlord tools, subscriptions, payments and verification
+            This phase focuses on tenants. Landlord tools, subscriptions, payments and verification
             workflows are planned for later.
           </p>
         </InfoCard>

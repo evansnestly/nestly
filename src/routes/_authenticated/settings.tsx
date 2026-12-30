@@ -25,12 +25,12 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { title: "Account settings — NESTLY" },
       {
         name: "description",
-        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY tenant profile, privacy, security and account deletion.",
       },
       { property: "og:title", content: "Account settings — NESTLY" },
       {
         property: "og:description",
-        content: "Manage your NESTLY student profile, privacy, security and account deletion.",
+        content: "Manage your NESTLY tenant profile, privacy, security and account deletion.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

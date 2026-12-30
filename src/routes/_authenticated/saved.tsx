@@ -10,9 +10,9 @@ export const Route = createFileRoute("/_authenticated/saved")({
   head: () => ({
     meta: [
       { title: "Saved homes — NESTLY" },
-      { name: "description", content: "Your private shortlist of student homes on NESTLY." },
+      { name: "description", content: "Your private shortlist of tenant homes on NESTLY." },
       { property: "og:title", content: "Saved homes — NESTLY" },
-      { property: "og:description", content: "Your private shortlist of student homes on NESTLY." },
+      { property: "og:description", content: "Your private shortlist of tenant homes on NESTLY." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

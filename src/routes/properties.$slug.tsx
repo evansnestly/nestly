@@ -33,15 +33,15 @@ export const Route = createFileRoute("/properties/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Student home"} — NESTLY` },
+      { title: `${loaderData?.title ?? "Tenant home"} — NESTLY` },
       {
         name: "description",
-        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
+        content: loaderData?.description ?? "View tenant accommodation details on NESTLY.",
       },
-      { property: "og:title", content: `${loaderData?.title ?? "Student home"} — NESTLY` },
+      { property: "og:title", content: `${loaderData?.title ?? "Tenant home"} — NESTLY` },
       {
         property: "og:description",
-        content: loaderData?.description ?? "View student accommodation details on NESTLY.",
+        content: loaderData?.description ?? "View tenant accommodation details on NESTLY.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -260,7 +260,7 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     ]);
     await notification.sendOwnerNotification(
       "New NESTLY account deletion request",
-      `Request: ${id}\nStudent account: ${userData.user?.email ?? context.userId}\nReason: ${data.reason || "Not provided"}`,
+      `Request: ${id}\nTenant account: ${userData.user?.email ?? context.userId}\nReason: ${data.reason || "Not provided"}`,
       `deletion-${id}`,
     );
     return { ok: true, id };

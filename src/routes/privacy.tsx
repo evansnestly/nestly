@@ -7,12 +7,12 @@ export const Route = createFileRoute("/privacy")({
       { title: "Privacy & safety — NESTLY" },
       {
         name: "description",
-        content: "How NESTLY protects student information, contact sharing and account data.",
+        content: "How NESTLY protects tenant information, contact sharing and account data.",
       },
       { property: "og:title", content: "Privacy & safety — NESTLY" },
       {
         property: "og:description",
-        content: "How NESTLY protects student information, contact sharing and account data.",
+        content: "How NESTLY protects tenant information, contact sharing and account data.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -26,7 +26,7 @@ function PrivacyPage() {
     <InfoPage
       eyebrow="your data, your choice"
       title="Privacy is part of the home search."
-      description="NESTLY collects only the information needed for student accounts, saved homes and enquiries."
+      description="NESTLY collects only the information needed for tenant accounts, saved homes and enquiries."
     >
       <div className="grid gap-5 md:grid-cols-2">
         <InfoCard title="What we collect">
@@ -38,7 +38,7 @@ function PrivacyPage() {
         </InfoCard>
         <InfoCard title="Who can see it">
           <p>
-            Your name, email and phone are not publicly displayed. Students can access only their
+            Your name, email and phone are not publicly displayed. Tenants can access only their
             own private account data. Landlords do not automatically receive registration
             information.
           </p>

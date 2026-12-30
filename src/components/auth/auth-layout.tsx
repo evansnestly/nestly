@@ -26,7 +26,7 @@ export function AuthLayout({
             A home should feel like a possibility.
           </h2>
           <p className="mt-6 max-w-md text-base leading-7 text-muted-foreground">
-            NESTLY brings student housing, clear prices and privacy-first enquiries into one calm
+            NESTLY brings tenant housing, clear prices and privacy-first enquiries into one calm
             place.
           </p>
           <div className="mt-10 grid gap-4 text-sm text-foreground">
@@ -43,7 +43,7 @@ export function AuthLayout({
           </div>
         </div>
         <p className="relative text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Made for students in Kenya
+          Made for tenants in Kenya
         </p>
       </section>
       <section className="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-16">
