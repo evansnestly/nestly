@@ -6,15 +6,14 @@ import { useServerFn } from "@tanstack/react-start";
 
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone } from "@/lib/format";
-import { getAccountLanding } from "@/lib/account-landing";
+import { getRoleLanding } from "@/lib/account-landing";
 import { useAuth } from "@/lib/auth-context";
-import { registerLandlordAccount } from "@/lib/account.functions";
+import { getMyRoles } from "@/lib/management.functions";
 import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({
@@ -42,36 +41,30 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const search = Route.useSearch();
   const { user, loading } = useAuth();
-  const assignLandlord = useServerFn(registerLandlordAccount);
-  const [accountType, setAccountType] = useState<"tenant" | "landlord">(
-    search.accountType ?? "tenant",
-  );
+  const getRoles = useServerFn(getMyRoles);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const oauthHandled = useRef(false);
+  const routed = useRef(false);
 
-  const routeSignedInAccount = useCallback(
-    async (accountType: unknown) => {
-      if (accountType === "landlord") await assignLandlord();
-      await navigate({ to: getAccountLanding(accountType) });
-    },
-    [assignLandlord, navigate],
-  );
+  // The account decides the dashboard: sign-in never asks for, or changes, the account type.
+  const openAccount = useCallback(async () => {
+    if (routed.current) return;
+    routed.current = true;
+    try {
+      const roles = await getRoles();
+      await navigate({ to: getRoleLanding(roles), replace: true });
+    } catch (e) {
+      routed.current = false;
+      setError(e instanceof Error ? e.message : "Could not open your account.");
+    }
+  }, [getRoles, navigate]);
 
   useEffect(() => {
-    if (search.oauth !== 1 || !user || loading || oauthHandled.current) return;
-    oauthHandled.current = true;
-    setPending(true);
-    void routeSignedInAccount(search.accountType ?? accountType)
-      .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : "Could not open your account."),
-      )
-      .finally(() => setPending(false));
-  }, [accountType, loading, routeSignedInAccount, search.accountType, search.oauth, user]);
+    if (!loading && user) void openAccount();
+  }, [loading, openAccount, user]);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -91,59 +84,13 @@ function LoginPage() {
       setError("Your account could not be loaded. Please try again.");
       return;
     }
-    try {
-      await routeSignedInAccount(accountType);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open your account.");
-    } finally {
-      setPending(false);
-    }
+    await openAccount();
+    setPending(false);
   };
 
   return (
-    <AuthLayout
-      title="Welcome back"
-      description="Sign in to continue to your NESTLY tenant or landlord account."
-    >
-      <div className="mb-5">
-        <Label className="text-sm font-bold">I’m signing in as</Label>
-        <RadioGroup
-          value={accountType}
-          onValueChange={(value) => setAccountType(value as "tenant" | "landlord")}
-          aria-label="I’m signing in as"
-          className="mt-2 grid grid-cols-2 gap-3"
-          disabled={pending}
-        >
-          <label
-            htmlFor="login-type-tenant"
-            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${accountType === "tenant" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary"}`}
-          >
-            <RadioGroupItem id="login-type-tenant" value="tenant" className="mt-1" />
-            <span>
-              <span className="block font-bold">Tenant</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                Go to the tenant dashboard.
-              </span>
-            </span>
-          </label>
-          <label
-            htmlFor="login-type-landlord"
-            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${accountType === "landlord" ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary"}`}
-          >
-            <RadioGroupItem id="login-type-landlord" value="landlord" className="mt-1" />
-            <span>
-              <span className="block font-bold">Landlord</span>
-              <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                Go to the landlord dashboard.
-              </span>
-            </span>
-          </label>
-        </RadioGroup>
-      </div>
-      <SocialSignIn
-        redirectPath={`/login?oauth=1&accountType=${accountType}`}
-        onComplete={() => routeSignedInAccount(accountType)}
-      />
+    <AuthLayout title="Welcome back" description="Sign in to continue to your NESTLY account.">
+      <SocialSignIn redirectPath="/login?oauth=1" onComplete={openAccount} />
       <form onSubmit={submit} className="grid gap-4">
         <div>
           <Label htmlFor="login-identifier">Email or phone number</Label>
