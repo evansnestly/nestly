@@ -25,3 +25,5 @@ Only genuine stored listings are allowed; no sample data or new database structu
 
 - [x] Ask whether a person is signing up or signing in as a tenant or landlord, route to the matching dashboard, and add bottom-of-dashboard logout controls.
 - [x] Remove dashboard switching for tenants and landlords; keep links between dashboards for administrators only.
+- [x] Fix the account type at registration: sign-in opens the account's own dashboard, tenant and landlord pages are closed to each other, and signed-in people see no create-account or sign-in links.
+- [ ] Reach GitHub: commits are saved here; the GitHub connection must be set up again by the user in Project settings → Git after the workspace move.
