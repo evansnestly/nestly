@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { propertySubmissionSchema, canManageProperty, liveListingState } from "./management-rules";
+import {
+  propertySubmissionSchema,
+  canManageProperty,
+  liveListingState,
+  landlordContactSchema,
+} from "./management-rules";
 const modeSchema = z.enum(["landlord", "admin"]);
 const idSchema = z.object({ id: z.string().uuid() });
 
@@ -338,5 +343,30 @@ export const savePlot = createServerFn({ method: "POST" })
           ? await context.supabase.from("plots").update({ name: data.name }).eq("id", data.id)
           : await context.supabase.from("plots").insert({ name: data.name });
     if (result.error) throw new Error("This plot could not be changed. Names must be unique.");
+    return { ok: true };
+  });
+export const getLandlordContact = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { requireManagement } = await import("./management.server");
+    await requireManagement(context.supabase, context.userId, "landlord");
+    const { data, error } = await context.supabase
+      .from("landlord_contacts")
+      .select("contact_phone, whatsapp_number")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (error) throw new Error("Your contact details could not be loaded.");
+    return data ?? { contact_phone: null, whatsapp_number: null };
+  });
+export const saveLandlordContact = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => landlordContactSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const { requireManagement } = await import("./management.server");
+    await requireManagement(context.supabase, context.userId, "landlord");
+    const { error } = await context.supabase
+      .from("landlord_contacts")
+      .upsert({ user_id: context.userId, ...data, updated_at: new Date().toISOString() });
+    if (error) throw new Error("Your contact details could not be saved.");
     return { ok: true };
   });

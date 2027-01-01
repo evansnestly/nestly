@@ -5,6 +5,7 @@ export type Property = Database["public"]["Tables"]["properties"]["Row"] & {
     Database["public"]["Tables"]["property_images"]["Row"],
     "id" | "image_url" | "alt_text" | "sort_order" | "storage_path"
   >[];
+  landlord_contact?: { contact_phone: string | null; whatsapp_number: string | null } | null;
 };
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type StudentNotification = Database["public"]["Tables"]["notifications"]["Row"];

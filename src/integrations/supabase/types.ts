@@ -151,6 +151,36 @@ export type Database = {
           },
         ]
       }
+      landlord_contacts: {
+        Row: {
+          contact_phone: string | null
+          updated_at: string
+          user_id: string
+          whatsapp_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact_phone?: string | null
+          updated_at?: string
+          user_id: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          contact_phone?: string | null
+          updated_at?: string
+          user_id?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "landlord_contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_reports: {
         Row: {
           created_at: string

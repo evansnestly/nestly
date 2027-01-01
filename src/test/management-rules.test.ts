@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   canEnterManagement,
   canManageProperty,
+  landlordContactSchema,
   liveListingState,
+  whatsappLink,
   propertySubmissionSchema,
 } from "@/lib/management-rules";
 
@@ -50,5 +52,21 @@ describe("management permissions", () => {
       false,
     );
     expect(propertySubmissionSchema.safeParse({ ...submission, title: "" }).success).toBe(false);
+  });
+});
+
+describe("landlord contact numbers", () => {
+  it("stores Kenyan numbers in international form and lets either be left empty", () => {
+    expect(
+      landlordContactSchema.parse({ contact_phone: "0712 345 678", whatsapp_number: "" }),
+    ).toEqual({ contact_phone: "+254712345678", whatsapp_number: null });
+  });
+  it("refuses something that is not a phone number", () => {
+    expect(
+      landlordContactSchema.safeParse({ contact_phone: "call me", whatsapp_number: "" }).success,
+    ).toBe(false);
+  });
+  it("opens a WhatsApp chat with the landlord's number", () => {
+    expect(whatsappLink("+254712345678")).toBe("https://wa.me/254712345678");
   });
 });

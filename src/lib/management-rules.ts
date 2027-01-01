@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePhone } from "./format";
 export const propertySubmissionSchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().trim().min(3).max(160),
@@ -21,4 +22,22 @@ export function canEnterManagement(roles: string[], mode: "admin" | "landlord") 
   return mode === "admin"
     ? roles.includes("admin")
     : roles.includes("landlord") || roles.includes("admin");
+}
+
+const optionalPhone = z
+  .string()
+  .trim()
+  .max(30)
+  .transform((value) => (value ? normalizePhone(value) : null))
+  .refine((value) => value === null || /^\+\d{9,15}$/.test(value), {
+    message: "Enter a valid phone number, for example 0712 345 678.",
+  });
+/** Numbers a landlord chooses to show on their own listings; either may be left empty. */
+export const landlordContactSchema = z.object({
+  contact_phone: optionalPhone,
+  whatsapp_number: optionalPhone,
+});
+/** WhatsApp chat links take the number as digits only, without the leading +. */
+export function whatsappLink(number: string) {
+  return `https://wa.me/${number.replace(/\D/g, "")}`;
 }

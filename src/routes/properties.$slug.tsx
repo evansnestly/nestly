@@ -11,6 +11,8 @@ import {
   Check,
   Heart,
   MapPin,
+  MessageCircle,
+  Phone,
   ShieldCheck,
 } from "lucide-react";
 
@@ -19,6 +21,7 @@ import { recordPropertyView } from "@/lib/student.functions";
 import { useAuth } from "@/lib/auth-context";
 import { useSavedProperties } from "@/hooks/use-saved-properties";
 import { formatDate, formatKes } from "@/lib/format";
+import { whatsappLink } from "@/lib/management-rules";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PropertyArt } from "@/components/properties/property-card";
@@ -152,6 +155,34 @@ function PropertyDetailsPage() {
               </div>
             </div>
             <EnquiryDialog property={property} />
+            {(property.landlord_contact?.contact_phone ||
+              property.landlord_contact?.whatsapp_number) && (
+              <div className="mt-4 rounded-2xl border border-border p-4">
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-muted-foreground">
+                  Contact the landlord
+                </p>
+                <div className="mt-3 grid gap-2">
+                  {property.landlord_contact.contact_phone && (
+                    <Button asChild variant="outline" className="w-full rounded-full">
+                      <a href={`tel:${property.landlord_contact.contact_phone}`}>
+                        <Phone /> Call {property.landlord_contact.contact_phone}
+                      </a>
+                    </Button>
+                  )}
+                  {property.landlord_contact.whatsapp_number && (
+                    <Button asChild variant="outline" className="w-full rounded-full">
+                      <a
+                        href={whatsappLink(property.landlord_contact.whatsapp_number)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle /> WhatsApp {property.landlord_contact.whatsapp_number}
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
             <ReportDialog property={property} />
             <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
               No rental deposits are collected on NESTLY.

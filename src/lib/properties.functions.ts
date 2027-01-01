@@ -72,5 +72,13 @@ export const getPropertyBySlug = createServerFn({ method: "GET" })
     if (error) throw new Error("This property could not be loaded.");
     if (!property) return null;
     const { withPropertyPhotos } = await import("./property-photos.server");
-    return (await withPropertyPhotos(supabase, [property], true))[0] ?? null;
+    const home = (await withPropertyPhotos(supabase, [property], true))[0];
+    if (!home) return null;
+    if (!property.owner_id) return home;
+    const contact = await supabase
+      .from("landlord_contacts")
+      .select("contact_phone, whatsapp_number")
+      .eq("user_id", property.owner_id)
+      .maybeSingle();
+    return { ...home, landlord_contact: contact.data ?? null };
   });

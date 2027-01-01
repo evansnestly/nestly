@@ -24,6 +24,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { formatKes } from "@/lib/format";
+import { landlordContactSchema } from "@/lib/management-rules";
 
 type Mode = "admin" | "landlord";
 type State = { tab?: string | undefined; page?: number | undefined; status?: string | undefined };
@@ -77,7 +78,7 @@ export function ManagementDashboard({
   const tabs =
     mode === "admin"
       ? ["overview", "properties", "enquiries", "users", "plots"]
-      : ["overview", "properties", "add-property", "enquiries"];
+      : ["overview", "properties", "add-property", "enquiries", "contact-details"];
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -291,6 +292,7 @@ export function ManagementDashboard({
                     />
                   </>
                 )}
+                {mode === "landlord" && tab === "contact-details" && <ContactDetails />}
                 {mode === "admin" && tab === "users" && (
                   <AdminUsers page={page} onPage={(p) => onState({ ...state, page: p })} />
                 )}
@@ -588,6 +590,115 @@ function PropertyEditor({
         )}
         <Button type="submit" disabled={mutation.isPending} className="w-fit rounded-full">
           {mutation.isPending ? "Saving…" : "Save property"}
+        </Button>
+      </form>
+    </DashboardSection>
+  );
+}
+function ContactDetails() {
+  const { user } = useAuth();
+  const client = useQueryClient();
+  const fetchContact = useServerFn(actions.getLandlordContact);
+  const saveContact = useServerFn(actions.saveLandlordContact);
+  const query = useQuery({
+    queryKey: ["landlord-contact", user?.id],
+    queryFn: () => fetchContact(),
+    enabled: !!user,
+    retry: false,
+  });
+  if (query.isPending) return <p role="status">Loading contact details…</p>;
+  if (query.error)
+    return (
+      <div role="alert" className="rounded-3xl border border-border bg-card p-6">
+        <p>{query.error.message}</p>
+        <Button className="mt-4" onClick={() => void query.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  return (
+    <ContactForm
+      initial={query.data}
+      onSave={async (values) => {
+        await saveContact({ data: values });
+        await Promise.all(
+          ["landlord-contact", "property"].map((key) =>
+            client.invalidateQueries({ queryKey: [key] }),
+          ),
+        );
+      }}
+    />
+  );
+}
+function ContactForm({
+  initial,
+  onSave,
+}: {
+  initial: { contact_phone: string | null; whatsapp_number: string | null };
+  onSave: (values: { contact_phone: string; whatsapp_number: string }) => Promise<void>;
+}) {
+  const [phone, setPhone] = useState(initial.contact_phone ?? "");
+  const [whatsapp, setWhatsapp] = useState(initial.whatsapp_number ?? "");
+  const mutation = useMutation({
+    mutationFn: () => {
+      const parsed = landlordContactSchema.safeParse({
+        contact_phone: phone,
+        whatsapp_number: whatsapp,
+      });
+      if (!parsed.success)
+        throw new Error(parsed.error.issues[0]?.message ?? "Check the numbers and try again.");
+      return onSave({ contact_phone: phone, whatsapp_number: whatsapp });
+    },
+    onSuccess: () => toast.success("Contact details saved."),
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <DashboardSection title="Contact details">
+      <p className="mb-5 text-sm text-muted-foreground">
+        These numbers appear on each of your listed properties so tenants can call or message you.
+        Leave a field empty to keep that number off your listings.
+      </p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          mutation.mutate();
+        }}
+        className="grid gap-5 sm:grid-cols-2"
+      >
+        <div>
+          <Label htmlFor="landlord-phone">Contact phone number</Label>
+          <Input
+            id="landlord-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="0712 345 678"
+            maxLength={30}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="mt-2 rounded-2xl"
+          />
+        </div>
+        <div>
+          <Label htmlFor="landlord-whatsapp">WhatsApp number</Label>
+          <Input
+            id="landlord-whatsapp"
+            type="tel"
+            inputMode="tel"
+            placeholder="0712 345 678"
+            maxLength={30}
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+            className="mt-2 rounded-2xl"
+          />
+        </div>
+        {mutation.error && (
+          <p role="alert" className="text-destructive sm:col-span-2">
+            {mutation.error.message}
+          </p>
+        )}
+        <Button type="submit" disabled={mutation.isPending} className="w-fit rounded-full">
+          {mutation.isPending ? "Saving…" : "Save contact details"}
         </Button>
       </form>
     </DashboardSection>

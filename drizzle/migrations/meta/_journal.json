@@ -64,6 +64,20 @@
       "when": 1798543706732,
       "tag": "0008_remove_listing_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798793503311,
+      "tag": "0009_landlord_contact_numbers",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798793630668,
+      "tag": "0010_publish_landlord_listings_on_save",
+      "breakpoints": true
     }
   ]
 }
